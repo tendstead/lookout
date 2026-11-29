@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     cpus: 1
     mem_limit: 256m
     memswap_limit: 256m

@@ -36,7 +36,7 @@ services:
       timeout: 3s
       retries: 30
   browser:
-    image: mcr.microsoft.com/playwright:v1.65.1-noble
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
     cpus: 2
     mem_limit: 2g
     memswap_limit: 2g

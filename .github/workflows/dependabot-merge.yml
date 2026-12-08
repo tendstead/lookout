@@ -1,0 +1,47 @@
+name: Merge Dependabot updates
+on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  merge:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - name: Merge the checked Dependabot commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKED_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          pr_number=$(jq -r --arg sha "$CHECKED_SHA" '
+            [.workflow_run.pull_requests[]? | select(.base.ref == "main" and .head.sha == $sha)]
+            | if length == 1 then .[0].number else empty end
+          ' "$GITHUB_EVENT_PATH")
+          if [[ -z "$pr_number" ]]; then
+            exit 0
+          fi
+
+          eligible=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr_number" |
+            jq -r --arg sha "$CHECKED_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              .user.login == "dependabot[bot]" and .state == "open" and (.draft == false) and
+              .base.ref == "main" and .base.repo.full_name == $repo and
+              .head.repo.full_name == $repo and .head.sha == $sha
+            ')
+          if [[ "$eligible" != true ]]; then
+            exit 0
+          fi
+
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/pulls/$pr_number/merge" \
+            -f merge_method=merge -f sha="$CHECKED_SHA" --jq .message

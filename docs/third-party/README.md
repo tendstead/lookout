@@ -2,8 +2,7 @@
 
 Lookout's original code is Elastic-2.0. Third-party components retain their licenses.
 
-- `@tendstead/ui`: MIT; [notice](tendstead-ui-MIT.txt). Its shell labels are modified
-  locally by `web/scripts/patch-shared-ui.mjs`; that modification is not an upstream release.
+- `@tendstead/ui`: MIT; [notice](tendstead-ui-MIT.txt).
 - `pgx/v5` and its pgxpool support packages: MIT/BSD notices included in the image's
   generated Go dependency notice bundle.
 - Svelte, Melt UI and other bundled JavaScript dependencies: their installed

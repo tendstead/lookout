@@ -95,34 +95,34 @@
         }}
       >
         {@render summary(item)}
-        <label
-          >{t('serverName')}<input
+        <label>
+          {t('serverName')}<input
             bind:value={item.name}
             required
             maxlength="100"
-          /></label
-        >
-        <label
-          >{t('scanHours')}<input
+          />
+        </label>
+        <label>
+          {t('scanHours')}<input
             type="number"
             min="1"
             max="168"
             bind:value={item.scan_hours}
             required
-          /></label
-        >
-        <label
-          >{t('staleHours')}<input
+          />
+        </label>
+        <label>
+          {t('staleHours')}<input
             type="number"
             min={item.scan_hours}
             max="720"
             bind:value={item.stale_hours}
             required
-          /></label
-        >
-        <button class="catalogue-button" disabled={busy}
-          >{t('saveSettings')}</button
-        >
+          />
+        </label>
+        <button class="catalogue-button" disabled={busy}>
+          {t('saveSettings')}
+        </button>
         {#if saved === item.id}<p role="status">{t('settingsSaved')}</p>{/if}
       </form>
     {/if}

@@ -94,44 +94,42 @@
       void add();
     }}
   >
-    <label
-      >{t('wantedTitle')}<input
-        bind:value={name}
-        required
-        maxlength="300"
-      /></label
-    >
-    <label
-      >{t('serverType')}<select bind:value={category}
-        ><option value="movie">{t('movieCategory')}</option><option
-          value="series">{t('seriesCategory')}</option
-        ></select
-      ></label
-    >
-    <label
-      >{t('wantedYear')}<input
+    <label>
+      {t('wantedTitle')}<input bind:value={name} required maxlength="300" />
+    </label>
+    <label>
+      {t('serverType')}<select bind:value={category}>
+        <option value="movie">{t('movieCategory')}</option><option
+          value="series"
+        >
+          {t('seriesCategory')}
+        </option>
+      </select>
+    </label>
+    <label>
+      {t('wantedYear')}<input
         type="number"
         min="1800"
         max="3000"
         bind:value={year}
-      /></label
-    >
-    {#if category === 'series'}<label
-        >{t('wantedSeason')}<input
+      />
+    </label>
+    {#if category === 'series'}<label>
+        {t('wantedSeason')}<input
           type="number"
           min="0"
           max="1000"
           bind:value={season}
-        /></label
-      ><label
-        >{t('wantedEpisode')}<input
+        />
+      </label><label>
+        {t('wantedEpisode')}<input
           type="number"
           min="1"
           max="100000"
           bind:value={episode}
           disabled={season === undefined}
-        /></label
-      >{/if}
+        />
+      </label>{/if}
     <button class="catalogue-button" disabled={busy}>{t('addWanted')}</button>
   </form>{/if}
 <div class="source-list">
@@ -145,8 +143,9 @@
         {/if}<strong>{label(item.status)}</strong>
       </p>
       {#each item.servers as server}<div class="wanted-server">
-          <strong>{server.name}</strong><span>{label(server.status)}</span
-          >{#if server.content.length}<p>
+          <strong>{server.name}</strong><span>
+            {label(server.status)}
+          </span>{#if server.content.length}<p>
               {server.content.slice(0, 12).join(', ')}{server.content.length >
               12
                 ? ' …'
@@ -156,7 +155,9 @@
       {#if !readOnly}<button
           class="text-button"
           disabled={busy}
-          onclick={() => void remove(item.id)}>{t('removeWanted')}</button
-        >{/if}
+          onclick={() => void remove(item.id)}
+        >
+          {t('removeWanted')}
+        </button>{/if}
     </article>{/each}
 </div>

@@ -15,10 +15,12 @@
   });
 </script>
 
-<label class="server-filter"
-  >{translate(locale, 'servers')}<select bind:value onchange={() => onchange()}
-    ><option value="">{translate(locale, 'allServers')}</option
-    >{#each servers as server}<option value={server.id}>{server.name}</option
-      >{/each}</select
-  ></label
->
+<label class="server-filter">
+  {translate(locale, 'servers')}<select bind:value onchange={() => onchange()}>
+    <option value="">
+      {translate(locale, 'allServers')}
+    </option>{#each servers as server}<option value={server.id}>
+        {server.name}
+      </option>{/each}
+  </select>
+</label>

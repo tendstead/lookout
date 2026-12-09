@@ -33,18 +33,19 @@
         ? episode.air_date
         : episode.scheduled_at}
       class="calendar-date"
-      ><strong
-        >{new Intl.DateTimeFormat(locale, { day: '2-digit', ...zone }).format(
+    >
+      <strong>
+        {new Intl.DateTimeFormat(locale, { day: '2-digit', ...zone }).format(
           stamp,
-        )}</strong
-      ><span
-        >{new Intl.DateTimeFormat(locale, {
+        )}
+      </strong><span>
+        {new Intl.DateTimeFormat(locale, {
           month: 'short',
           year: 'numeric',
           ...zone,
-        }).format(stamp)}</span
-      ></time
-    >
+        }).format(stamp)}
+      </span>
+    </time>
     <div class="schedule-state">
       <span>{t(premiere ? 'seasonPremiere' : 'upcomingEpisode')}</span>
       <p>
@@ -61,20 +62,21 @@
       class="upcoming-art"
       href={'/titles/' + episode.title_id}
       aria-label={t('openTitle') + ': ' + episode.title}
-      ><Icon kind="library" size={25} />{#if !failed}<img
+    >
+      <Icon kind="library" size={25} />{#if !failed}<img
           src={'/api/v1/titles/' + episode.title_id + '/artwork'}
           alt={t('gapSeriesArtwork') + ' ' + episode.title}
           loading="lazy"
           onerror={() => (failed = true)}
-        />{/if}</a
-    >
+        />{/if}
+    </a>
     <div>
-      <a class="release-title" href={'/titles/' + episode.title_id}
-        >{episode.title}</a
-      >
+      <a class="release-title" href={'/titles/' + episode.title_id}>
+        {episode.title}
+      </a>
       <p>{episode.name}</p>
-      <small
-        >{episode.number !== null
+      <small>
+        {episode.number !== null
           ? t('season') +
             ' ' +
             episode.season +
@@ -82,21 +84,23 @@
             t('episode') +
             ' ' +
             episode.number
-          : t('special')}</small
-      >
+          : t('special')}
+      </small>
     </div>
   </div>
   <footer>
-    <span
-      >{new Intl.DateTimeFormat(locale, {
+    <span>
+      {new Intl.DateTimeFormat(locale, {
         dateStyle: 'medium',
         ...zone,
-      }).format(stamp)}</span
-    >{#if episode.url}<a
+      }).format(stamp)}
+    </span>{#if episode.url}<a
         href={safeURL(episode.url)}
         target="_blank"
-        rel="noreferrer">TVmaze ↗</a
-      >{/if}
+        rel="noreferrer"
+      >
+        TVmaze ↗
+      </a>{/if}
   </footer>
 </article>
 

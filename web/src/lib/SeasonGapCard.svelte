@@ -56,14 +56,14 @@
         />{/if}
     </a>
     <div class="card-identity">
-      <span class="state-badge"
-        ><Icon kind={item.kind === 'review' ? 'eye' : 'library'} size={13} />{t(
+      <span class="state-badge">
+        <Icon kind={item.kind === 'review' ? 'eye' : 'library'} size={13} />{t(
           stateLabel,
-        )}</span
-      >
-      <a class="release-title card-title" href={'/titles/' + item.title_id}
-        >{item.title}</a
-      >
+        )}
+      </span>
+      <a class="release-title card-title" href={'/titles/' + item.title_id}>
+        {item.title}
+      </a>
       {#if item.latest_aired_season > 0}<p class="latest-season">
           {t('gapLatest')}: {item.latest_aired_season}
         </p>{/if}
@@ -96,17 +96,21 @@
             onclick={() => {
               selectedSeason = season.season;
               expanded = false;
-            }}>{season.season}</button
-          >{/each}
+            }}
+          >
+            {season.season}
+          </button>{/each}
       </div>
       <p class="selected-season">{t('season')} {current.season}</p>
       {#key current.season}
         <div class="coverage">
           <p class="coverage-copy">
-            <span>{current.present} / {current.aired} {t('gapPresent')}</span
-            ><span class="coverage-percent" aria-hidden="true"
-              >{Math.round(percent)}%</span
-            >
+            <span>
+              {current.present} / {current.aired}
+              {t('gapPresent')}
+            </span><span class="coverage-percent" aria-hidden="true">
+              {Math.round(percent)}%
+            </span>
           </p>
           <div
             class="coverage-track"
@@ -128,10 +132,9 @@
           class="episode-details"
           ontoggle={(event) => (expanded = event.currentTarget.open)}
         >
-          <summary
-            >{t('gapEpisodeNumbers')} ({current.missing_episodes
-              .length})</summary
-          >
+          <summary>
+            {t('gapEpisodeNumbers')} ({current.missing_episodes.length})
+          </summary>
           {#if expanded}
             <!-- svelte-ignore a11y_no_noninteractive_tabindex (Scrollable number groups need keyboard focus in browsers without automatic scroll-container focus.) -->
             <div
@@ -141,8 +144,10 @@
               aria-label={t('gapEpisodeNumbers')}
             >
               {#each current.missing_episodes as number}<span
-                  class="episode-tile">{number}</span
-                >{/each}
+                  class="episode-tile"
+                >
+                  {number}
+                </span>{/each}
             </div>{/if}
         </details>
       {/key}
@@ -164,8 +169,10 @@
       >
         {#each item.local_seasons as season}<span
             class="season-chip"
-            title={t('season') + ' ' + season}>{season}</span
+            title={t('season') + ' ' + season}
           >
+            {season}
+          </span>
         {:else}<span class="no-local">{t('gapNoLocal')}</span>{/each}
       </div>
     </div>

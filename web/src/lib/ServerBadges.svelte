@@ -17,10 +17,11 @@
             ? 'availabilityMissing'
             : 'availabilityUncertain',
       )}
-      >{server.name}{server.status === 'uncertain'
+    >
+      {server.name}{server.status === 'uncertain'
         ? ' ?'
         : server.status === 'missing'
           ? ' −'
-          : ''}</span
-    >{/each}
+          : ''}
+    </span>{/each}
 </div>

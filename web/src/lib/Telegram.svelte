@@ -52,16 +52,18 @@
   <h3>{t('telegramConnection')}</h3>
   {#if configured}<p>
       {t('telegramState')}:
-      <strong data-testid="telegram-verified"
-        >{verified ? t('verified') : t('notVerified')}</strong
-      >
+      <strong data-testid="telegram-verified">
+        {verified ? t('verified') : t('notVerified')}
+      </strong>
     </p>
     <p>{enabled ? t('telegramEnabled') : t('telegramPaused')}</p>
     {#if !readOnly}<button
         class="catalogue-button"
         disabled={busy}
-        onclick={() => void verify()}>{t('verifyTelegram')}</button
-      >{/if}{:else}<p>{t('telegramNotConfigured')}</p>{/if}
+        onclick={() => void verify()}
+      >
+        {t('verifyTelegram')}
+      </button>{/if}{:else}<p>{t('telegramNotConfigured')}</p>{/if}
   {#if !readOnly}<p class="metadata-note">{t('telegramVerifyNote')}</p>{/if}
   {#if failed}<p role="alert">{t('telegramError')}</p>{/if}
 </section>

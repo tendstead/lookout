@@ -66,8 +66,10 @@
   <button
     class="catalogue-button secondary"
     disabled={busy}
-    onclick={() => void search()}>{t('findMetadata')}</button
-  >{#if open}<p class="metadata-note">{t('matchHint')}</p>
+    onclick={() => void search()}
+  >
+    {t('findMetadata')}
+  </button>{#if open}<p class="metadata-note">{t('matchHint')}</p>
     <form
       class="library-search"
       onsubmit={(e) => {
@@ -92,8 +94,10 @@
           <button
             class="catalogue-button"
             disabled={busy}
-            onclick={() => void match(item)}>{t('selectMatch')}</button
+            onclick={() => void match(item)}
           >
+            {t('selectMatch')}
+          </button>
         </li>{/each}
     </ul>{/if}
 </section>

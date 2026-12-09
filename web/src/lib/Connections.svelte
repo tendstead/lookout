@@ -149,9 +149,9 @@
   {#each items as item}<article class="source-card">
       <div class="section-heading">
         <h3>{item.kind === 'jellyfin' ? 'Jellyfin' : 'Plex'}</h3>
-        <span class="source-status"
-          >{item.verified ? t('verified') : t('notVerified')}</span
-        >
+        <span class="source-status">
+          {item.verified ? t('verified') : t('notVerified')}
+        </span>
       </div>
       <p class="source-path">{item.url}</p>
       <p>{servers.find((s) => s.id === item.server_id)?.name || ''}</p>
@@ -164,13 +164,15 @@
             class="catalogue-button"
             disabled={busy}
             onclick={() => void action(item.id, 'verify')}
-            >{t('verifyConnection')}</button
-          ><button
+          >
+            {t('verifyConnection')}
+          </button><button
             class="catalogue-button"
             disabled={busy || progress.running}
             onclick={() => void action(item.id, 'import')}
-            >{t('importMetadata')}</button
           >
+            {t('importMetadata')}
+          </button>
         </div>{/if}
     </article>{/each}
 </div>
@@ -182,59 +184,64 @@
         void save();
       }}
     >
-      <label
-        >{t('serverType')}<select bind:value={kind} disabled={!ready}
-          ><option value="jellyfin">Jellyfin</option><option value="plex"
-            >Plex</option
-          ></select
-        ></label
-      ><label
-        >{t('serverURL')}<input
+      <label>
+        {t('serverType')}<select bind:value={kind} disabled={!ready}>
+          <option value="jellyfin">Jellyfin</option><option value="plex">
+            Plex
+          </option>
+        </select>
+      </label><label>
+        {t('serverURL')}<input
           type="url"
           bind:value={serverURL}
           required
           placeholder="http://media-server:8096"
           disabled={!ready}
-        /></label
-      ><label
-        >{t('accessToken')}<input
+        />
+      </label><label>
+        {t('accessToken')}<input
           type="password"
           bind:value={token}
           required
           autocomplete="new-password"
           disabled={!ready}
-        /></label
-      >
-      <label
-        >{t('linkServer')}<select bind:value={serverID}
-          ><option value="">{t('newInventoryServer')}</option
-          >{#each servers as server}<option value={server.id}
-              >{server.name}</option
-            >{/each}</select
-        ></label
-      >
+        />
+      </label>
+      <label>
+        {t('linkServer')}<select bind:value={serverID}>
+          <option value="">
+            {t('newInventoryServer')}
+          </option>{#each servers as server}<option value={server.id}>
+              {server.name}
+            </option>{/each}
+        </select>
+      </label>
       <p class="metadata-note">{t('tokenNote')}</p>
       <p class="metadata-note">{t('mappingNote')}</p>
       {#each mappings as m, i}<div class="path-mapping">
-          <label
-            >{t('serverPrefix')}<input
+          <label>
+            {t('serverPrefix')}<input
               bind:value={m.server_prefix}
               placeholder="/data/Movies"
               required
-            /></label
-          ><label
-            >{t('localSource')}<select bind:value={m.source_id} required
-              ><option value="">—</option>{#each sources as source}<option
-                  value={source.id}>{source.label}</option
-                >{/each}</select
-            ></label
-          ><button
+            />
+          </label><label>
+            {t('localSource')}<select bind:value={m.source_id} required>
+              <option value="">—</option>{#each sources as source}<option
+                  value={source.id}
+                >
+                  {source.label}
+                </option>{/each}
+            </select>
+          </label><button
             type="button"
             class="mapping-remove"
             aria-label={t('removeMapping')}
             onclick={() =>
-              (mappings = mappings.filter((_, index) => index !== i))}>×</button
+              (mappings = mappings.filter((_, index) => index !== i))}
           >
+            ×
+          </button>
         </div>{/each}
       <div class="connection-actions">
         <button
@@ -243,12 +250,15 @@
           disabled={!ready}
           onclick={() =>
             (mappings = [...mappings, { server_prefix: '', source_id: '' }])}
-          >{t('addMapping')}</button
-        ><button
+        >
+          {t('addMapping')}
+        </button><button
           type="submit"
           class="catalogue-button"
-          disabled={!ready || busy}>{t('saveConnection')}</button
+          disabled={!ready || busy}
         >
+          {t('saveConnection')}
+        </button>
       </div>
       {#if !ready}<p class="metadata-note">{t('connectionsDisabled')}</p>{/if}
     </form>
@@ -259,18 +269,22 @@
     <button
       class="catalogue-button"
       disabled={busy || progress.running}
-      onclick={() => void official()}>{t('refreshOfficial')}</button
+      onclick={() => void official()}
     >
+      {t('refreshOfficial')}
+    </button>
     <p class="metadata-note">
-      <a href="https://www.tvmaze.com" target="_blank" rel="noreferrer"
-        >TVmaze</a
-      >
+      <a href="https://www.tvmaze.com" target="_blank" rel="noreferrer">
+        TVmaze
+      </a>
       ·
       <a
         href="https://creativecommons.org/licenses/by-sa/4.0/"
         target="_blank"
-        rel="noreferrer">CC BY-SA</a
+        rel="noreferrer"
       >
+        CC BY-SA
+      </a>
     </p>
   </section>{/if}
 

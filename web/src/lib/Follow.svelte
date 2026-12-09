@@ -59,8 +59,9 @@
         aria-pressed={enabled}
         disabled={busy}
         onclick={() => void toggle()}
-        >{enabled ? t('unfollowReleases') : t('followReleases')}</button
-      >{/if}
+      >
+        {enabled ? t('unfollowReleases') : t('followReleases')}
+      </button>{/if}
     <p class="metadata-note">
       {enabled
         ? t('followingReleases')

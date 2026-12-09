@@ -208,8 +208,10 @@
           <span
             class="source-status"
             class:source-warning={source.status === 'error' ||
-              source.status === 'review'}>{statusLabel(source.status)}</span
+              source.status === 'review'}
           >
+            {statusLabel(source.status)}
+          </span>
         </div>
         <p class="source-path">{source.path}</p>
         <p>
@@ -232,8 +234,9 @@
             class="catalogue-button"
             disabled={source.status === 'scanning'}
             onclick={() => void scan(source.id)}
-            ><Icon kind="refresh" size={16} />{t('scanNow')}</button
-          >{/if}
+          >
+            <Icon kind="refresh" size={16} />{t('scanNow')}
+          </button>{/if}
       </article>{/each}
   </div>
   {#if !loading && !sources.length}<p>{t('sourceEmpty')}</p>{/if}
@@ -252,8 +255,9 @@
           {detail.overview}
         </p>{/if}
       <p class="metadata-note">
-        {#if detail.match_status === 'review'}<strong>{t('needsReview')}</strong
-          > ·
+        {#if detail.match_status === 'review'}<strong>
+            {t('needsReview')}
+          </strong> ·
         {/if}
         {t('metadataSource')}: {detail.provenance === 'filename'
           ? t('unknownMetadata')
@@ -262,9 +266,9 @@
     </section>
     <section>
       {#if detail.metadata_url}<p class="metadata-note">
-          <a href={detail.metadata_url} target="_blank" rel="noreferrer"
-            >{t('providerAttribution')} ↗</a
-          >
+          <a href={detail.metadata_url} target="_blank" rel="noreferrer">
+            {t('providerAttribution')} ↗
+          </a>
         </p>{/if}{#if detail.category === 'series' || detail.category === 'anime_series'}<Follow
           {locale}
           titleID={detail.id}
@@ -305,8 +309,10 @@
       />
       {#if !readOnly}<button
           class="catalogue-button"
-          onclick={() => void wanted()}>{t('addWanted')}</button
+          onclick={() => void wanted()}
         >
+          {t('addWanted')}
+        </button>
         <details class="source-card">
           <summary>{t('identityReview')}</summary>
           <p>{t('identityHint')}</p>
@@ -316,17 +322,20 @@
               if (detail) void identity(detail.id, mergeID);
             }}
           >
-            <label
-              >{t('mergeTitle')}<input bind:value={mergeID} required /></label
-            ><button class="catalogue-button">{t('saveSettings')}</button>
+            <label>
+              {t('mergeTitle')}<input bind:value={mergeID} required />
+            </label><button class="catalogue-button">
+              {t('saveSettings')}
+            </button>
           </form>
           {#each detail.members || [] as member}<p>
               {member.source_id} · <code>{member.id}</code>
               <button
                 class="text-button"
                 onclick={() => void identity(member.id, '')}
-                >{t('splitTitle')}</button
               >
+                {t('splitTitle')}
+              </button>
             </p>{/each}
         </details>
       {/if}
@@ -345,12 +354,12 @@
                 file.relative_path}{#if file.archive_member}!/{file.archive_member}{/if}
             </div>
             <div class="file-note">
-              {#if file.adapter && file.adapter !== 'sftp'}<strong
-                  >{file.adapter}</strong
-                > ·
-              {/if}{#if file.storage === 'zip'}<strong
-                  >{t('archivedMedia')}</strong
-                > ·
+              {#if file.adapter && file.adapter !== 'sftp'}<strong>
+                  {file.adapter}
+                </strong> ·
+              {/if}{#if file.storage === 'zip'}<strong>
+                  {t('archivedMedia')}
+                </strong> ·
               {/if}
               {#if file.episodes?.length}{t('season')}
                 {file.season} · {t('episode')}
@@ -367,12 +376,13 @@
 {:else}
   <section class="library-toolbar" aria-label={t('library')}>
     <div class="library-totals">
-      <strong data-testid="library-total">{total.toLocaleString(locale)}</strong
-      >
+      <strong data-testid="library-total">
+        {total.toLocaleString(locale)}
+      </strong>
       {t('titles')}<span>
         · {sources.reduce((n, s) => n + s.file_count, 0).toLocaleString(locale)}
-        {t('files')}</span
-      >
+        {t('files')}
+      </span>
     </div>
     <ServerFilter
       {locale}
@@ -396,16 +406,18 @@
       {#each categories as [id, key]}<button
           class:chosen={category === id}
           aria-pressed={category === id}
-          onclick={() => void filter(id)}>{t(key)}</button
-        >{/each}
+          onclick={() => void filter(id)}
+        >
+          {t(key)}
+        </button>{/each}
     </div>
   </section>
   {#if loading}<p class="catalogue-message" role="status">
       {t('loadingLibrary')}
     </p>{/if}
   <div class="title-grid">
-    {#each titles as title}<a class="title-card" href={'/titles/' + title.id}
-        ><div class="title-art" aria-hidden="true">
+    {#each titles as title}<a class="title-card" href={'/titles/' + title.id}>
+        <div class="title-art" aria-hidden="true">
           {#if title.has_artwork}<img
               src={'/api/v1/titles/' + title.id + '/artwork'}
               alt=""
@@ -425,16 +437,16 @@
             {title.year ? title.year + ' · ' : ''}{title.file_count}
             {t('files')}
           </p>
-          <small
-            >{#if title.match_status === 'review'}<strong
-                >{t('needsReview')}</strong
-              > ·
+          <small>
+            {#if title.match_status === 'review'}<strong>
+                {t('needsReview')}
+              </strong> ·
             {/if}{title.provenance === 'filename'
               ? t('unknownMetadata')
-              : title.provenance}</small
-          >
-        </div></a
-      >{/each}
+              : title.provenance}
+          </small>
+        </div>
+      </a>{/each}
   </div>
   {#if !loading && !titles.length}<div class="empty-card">
       <h3>{sources.length ? t('noResults') : t('sourceEmpty')}</h3>
@@ -447,18 +459,22 @@
           offset = Math.max(0, offset - limit);
           void load();
           window.scrollTo(0, 0);
-        }}>{t('previous')}</button
-      ><span
-        >{Math.floor(offset / limit) + 1}
+        }}
+      >
+        {t('previous')}
+      </button><span>
+        {Math.floor(offset / limit) + 1}
         {t('of')}
-        {Math.ceil(total / limit)}</span
-      ><button
+        {Math.ceil(total / limit)}
+      </span><button
         disabled={offset + limit >= total || loading}
         onclick={() => {
           offset += limit;
           void load();
           window.scrollTo(0, 0);
-        }}>{t('nextPage')}</button
+        }}
       >
+        {t('nextPage')}
+      </button>
     </nav>{/if}
 {/if}

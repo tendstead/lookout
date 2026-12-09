@@ -170,26 +170,31 @@
           aria-pressed={limitWidth}
           title={t('limitWidthHint')}
           onclick={toggleWidth}
-          ><Icon kind="library" size={18} /><span>{t('limitWidth')}</span
-          ></button
-        >{/if}
+        >
+          <Icon kind="library" size={18} /><span>{t('limitWidth')}</span>
+        </button>{/if}
       <div class="language" role="group" aria-label={t('language')}>
         <button
           class:active={locale === 'en'}
           aria-pressed={locale === 'en'}
-          onclick={() => changeLocale('en')}>EN</button
-        ><button
+          onclick={() => changeLocale('en')}
+        >
+          EN
+        </button><button
           class:active={locale === 'de'}
           aria-pressed={locale === 'de'}
-          onclick={() => changeLocale('de')}>DE</button
+          onclick={() => changeLocale('de')}
         >
+          DE
+        </button>
       </div>
       <button
         class="icon-button"
         aria-label={dark ? t('themeLight') : t('themeDark')}
         onclick={toggleTheme}
-        ><Icon kind={dark ? 'sun' : 'moon'} size={19} /></button
       >
+        <Icon kind={dark ? 'sun' : 'moon'} size={19} />
+      </button>
     </div>
   {/snippet}
   <div
@@ -242,32 +247,35 @@
           class="text-button"
           disabled={checking}
           onclick={() => void check()}
-          ><Icon kind="refresh" size={16} />{checking
-            ? t('checkingButton')
-            : t('refresh')}</button
         >
+          <Icon kind="refresh" size={16} />{checking
+            ? t('checkingButton')
+            : t('refresh')}
+        </button>
       </div>
       <div class="status-grid" aria-live="polite">
         <div class="status-item">
           <span>{t('service')}</span><strong
             class:unavailable={service === false}
-            ><i class:off={service === false}></i>{service === null
+          >
+            <i class:off={service === false}></i>{service === null
               ? t('checking')
               : service
                 ? t('available')
-                : t('unavailable')}</strong
-          >
+                : t('unavailable')}
+          </strong>
         </div>
         <div class="status-item">
           <span>{t('database')}</span><strong
             data-testid="database-status"
             class:unavailable={database === false}
-            ><i class:off={database === false}></i>{database === null
+          >
+            <i class:off={database === false}></i>{database === null
               ? t('checking')
               : database
                 ? t('connected')
-                : t('unavailable')}</strong
-          >
+                : t('unavailable')}
+          </strong>
         </div>
       </div>
       <p class="checked">
@@ -308,9 +316,9 @@
           <div>
             <dt>{t('api')}</dt>
             <dd>
-              <a href="/api/v1/status"
-                >/api/v1/status <span aria-hidden="true">↗</span></a
-              >
+              <a href="/api/v1/status">
+                /api/v1/status <span aria-hidden="true">↗</span>
+              </a>
             </dd>
           </div>
         </dl>

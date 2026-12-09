@@ -49,11 +49,8 @@ GitHub checks workflow uses release-verified checkout v7.0.1 and upload-artifact
 v7.0.2 commit pins, with read-only permissions and credentials persistence disabled.
 There is no publishing workflow or automatic release in this milestone.
 
-`@tendstead/ui` 0.1.2 lacks translated shell controls. The original MIT-licensed
-package receives a small version-checked postinstall patch adding a reactive locale
-prop. Its MIT notice remains in the distribution. An upstream package update makes
-this patch fail deliberately until reviewed; remove the patch when native shell
-translations become available. Lookout does not modify the sibling UI repository.
+`AppShell` receives Lookout’s selected locale through its `locale` prop.
+`@tendstead/ui` provides the English and German shell labels.
 
 Browser runtime failures are collected in `web/test-results`. No external metadata
 provider credentials, NAS access, downloader or production-library fixtures are

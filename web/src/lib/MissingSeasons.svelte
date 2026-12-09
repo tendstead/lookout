@@ -95,22 +95,25 @@
       class:gap-selected={kind === 'missing'}
       aria-pressed={kind === 'missing'}
       onclick={() => choose('missing')}
-      >{t('gapMissingTab')} · {counts.missing}</button
     >
+      {t('gapMissingTab')} · {counts.missing}
+    </button>
     <button
       class="catalogue-button"
       class:gap-selected={kind === 'partial'}
       aria-pressed={kind === 'partial'}
       onclick={() => choose('partial')}
-      >{t('gapPartialTab')} · {counts.partial}</button
     >
+      {t('gapPartialTab')} · {counts.partial}
+    </button>
     <button
       class="catalogue-button"
       class:gap-selected={kind === 'review'}
       aria-pressed={kind === 'review'}
       onclick={() => choose('review')}
-      >{t('gapReviewTab')} · {counts.review}</button
     >
+      {t('gapReviewTab')} · {counts.review}
+    </button>
   </div>
   <form
     class="gap-search"
@@ -130,9 +133,9 @@
     <button class="catalogue-button" type="submit">{t('search')}</button>
   </form>
   {#if failed}<p role="alert">{t('gapError')}</p>
-    <button class="catalogue-button" onclick={() => void load()}
-      >{t('refresh')}</button
-    >
+    <button class="catalogue-button" onclick={() => void load()}>
+      {t('refresh')}
+    </button>
   {:else if loading && !items.length}<p role="status">{t('checking')}</p>
   {:else if !items.length}<p class="metadata-note">
       {t(
@@ -157,16 +160,20 @@
         onclick={() => {
           offset = Math.max(0, offset - limit);
           void load();
-        }}>{t('previous')}</button
+        }}
       >
+        {t('previous')}
+      </button>
       <span>{Math.floor(offset / limit) + 1} / {Math.ceil(total / limit)}</span>
       <button
         disabled={offset + limit >= total || loading}
         onclick={() => {
           offset += limit;
           void load();
-        }}>{t('nextPage')}</button
+        }}
       >
+        {t('nextPage')}
+      </button>
     </nav>{/if}
   <p class="metadata-note">{t('gapStaleness')}</p>
 </section>

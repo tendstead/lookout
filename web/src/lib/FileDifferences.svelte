@@ -185,9 +185,9 @@
               (selectedIndex = Number(event.currentTarget.value))}
           >
             {#each activeGroups as group, index}
-              <option value={index}
-                >{episodeCode(group.season ?? 0, [group.episode ?? 0])}</option
-              >
+              <option value={index}>
+                {episodeCode(group.season ?? 0, [group.episode ?? 0])}
+              </option>
             {/each}
           </select>
         </label>
@@ -203,29 +203,34 @@
             <button
               type="button"
               class="copy-action"
-              onclick={() => setHidden(file, false)}>{t('restoreCopy')}</button
+              onclick={() => setHidden(file, false)}
             >
+              {t('restoreCopy')}
+            </button>
           {:else if !showHidden && copyPreferenceKey(file)}
             <button
               type="button"
               class="copy-action"
-              onclick={() => setHidden(file, true)}>{t('hideCopy')}</button
+              onclick={() => setHidden(file, true)}
             >
+              {t('hideCopy')}
+            </button>
           {/if}
         {/snippet}
       </FileComparison>
       <a
         class="title-link"
         href={'/titles/' + encodeURIComponent(active.title_id)}
-        >{t('openComparisonTitle')}</a
       >
+        {t('openComparisonTitle')}
+      </a>
     {/if}
   </Modal>
   {#if failed}
     <p class="catalogue-message" role="alert">{t('libraryError')}</p>
-    <button class="catalogue-button" onclick={() => void load()}
-      >{t('refresh')}</button
-    >
+    <button class="catalogue-button" onclick={() => void load()}>
+      {t('refresh')}
+    </button>
   {:else if loading}
     <p class="catalogue-message" role="status">{t('loadingLibrary')}</p>
   {:else}
@@ -233,9 +238,9 @@
       <p role="status">{t(showHidden ? 'noHiddenCopies' : 'noDifferences')}</p>
     {/if}
     {#if hasMore}
-      <button class="catalogue-button" onclick={() => void load()}
-        >{t('loadMoreDifferences')}</button
-      >
+      <button class="catalogue-button" onclick={() => void load()}>
+        {t('loadMoreDifferences')}
+      </button>
     {/if}
   {/if}
 </section>

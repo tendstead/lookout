@@ -175,9 +175,9 @@
             {#each files as file (file.id)}
               {@const value = scalarLabel(file, field)}
               <td class:different={differences.get(file.id)?.has(field)}>
-                <span class:unknown={!value}
-                  >{value || t('comparisonUnknown')}</span
-                >
+                <span class:unknown={!value}>
+                  {value || t('comparisonUnknown')}
+                </span>
                 {#if field === 'resolution' && higher(file, pixels)}
                   <span class="highlight">{t('higherResolution')}</span>
                 {:else if field === 'videoBitrate' && higher(file, (item) => item.technical?.video_bitrate_bps)}

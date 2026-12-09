@@ -111,8 +111,9 @@
       class="catalogue-button"
       disabled={!allowed || running}
       onclick={() => void refresh()}
-      >{running ? t('checkingButton') : t('refreshReleases')}</button
-    >{/if}
+    >
+      {running ? t('checkingButton') : t('refreshReleases')}
+    </button>{/if}
 </section>
 {#if failed}<p class="catalogue-message" role="alert">
     {t('releaseError')}
@@ -141,14 +142,14 @@
   <ul class="release-list">
     {#each recent as event}<li>
         <div>
-          <span class="release-kind"
-            >{event.kind === 'season' ? t('newSeason') : t('newEpisode')}</span
-          ><a class="release-title" href={'/titles/' + event.title_id}
-            >{event.title}</a
-          >
+          <span class="release-kind">
+            {event.kind === 'season' ? t('newSeason') : t('newEpisode')}
+          </span><a class="release-title" href={'/titles/' + event.title_id}>
+            {event.title}
+          </a>
           <p>{event.name}</p>
-          <small
-            >{event.number !== null
+          <small>
+            {event.number !== null
               ? t('season') +
                 ' ' +
                 event.season +
@@ -156,17 +157,19 @@
                 t('episode') +
                 ' ' +
                 event.number
-              : t('special')}</small
-          >
+              : t('special')}
+          </small>
         </div>
         <div class="release-date">
-          <time datetime={event.reported_at}
-            >{date(event.reported_at, event.precision)}</time
-          >{#if event.url}<a
+          <time datetime={event.reported_at}>
+            {date(event.reported_at, event.precision)}
+          </time>{#if event.url}<a
               href={safeURL(event.url)}
               target="_blank"
-              rel="noreferrer">TVmaze ↗</a
-            >{/if}
+              rel="noreferrer"
+            >
+              TVmaze ↗
+            </a>{/if}
         </div>
       </li>{/each}
   </ul>
@@ -180,14 +183,18 @@
       onclick={() => {
         offset = Math.max(0, offset - limit);
         void load();
-      }}>{t('previous')}</button
-    ><span>{Math.floor(offset / limit) + 1}</span><button
+      }}
+    >
+      {t('previous')}
+    </button><span>{Math.floor(offset / limit) + 1}</span><button
       disabled={offset + limit >= Math.max(upcomingTotal, recentTotal)}
       onclick={() => {
         offset += limit;
         void load();
-      }}>{t('nextPage')}</button
+      }}
     >
+      {t('nextPage')}
+    </button>
   </nav>{/if}
 <p class="metadata-note">{t('baselineNote')}</p>
 <p class="metadata-note">
@@ -195,6 +202,8 @@
   <a
     href="https://creativecommons.org/licenses/by-sa/4.0/"
     target="_blank"
-    rel="noreferrer">CC BY-SA</a
+    rel="noreferrer"
   >
+    CC BY-SA
+  </a>
 </p>

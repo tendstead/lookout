@@ -1,6 +1,6 @@
 services:
   db:
-    image: postgres:18.7-alpine
+    image: postgres:19.0-alpine
     cpus: 1
     mem_limit: 256m
     memswap_limit: 256m
@@ -36,7 +36,7 @@ services:
       timeout: 3s
       retries: 30
   browser:
-    image: mcr.microsoft.com/playwright:v1.65.1-noble
+    image: mcr.microsoft.com/playwright:v1.65.2-noble
     cpus: 2
     mem_limit: 2g
     memswap_limit: 2g

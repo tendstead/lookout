@@ -1,0 +1,16 @@
+name: Merge Dependabot updates
+on:
+  workflow_run:
+    workflows: [Checks]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  merge:
+    permissions:
+      contents: write
+      pull-requests: read
+    uses: tendstead/build-tools/.github/workflows/dependabot-merge.yml@54cebede90dd1991b9f68ca32db0796ea84569f05394d26960bb1ac2532fcce0
+    with:
+      merge-method: merge

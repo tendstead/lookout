@@ -171,23 +171,24 @@
               if (event.button === 0) event.preventDefault();
             }}
             onpointermove={() => (active = index)}
-            ><span>{item.name}</span><small
-              >{t(categoryKey[item.category] || 'all')}{item.year
-                ? ' · ' + item.year
-                : ''}</small
-            ></a
           >
+            <span>{item.name}</span><small>
+              {t(categoryKey[item.category] || 'all')}{item.year
+                ? ' · ' + item.year
+                : ''}
+            </small>
+          </a>
         </li>{/each}
     </ul>{/if}
-  {#if pending}<span class="suggestion-note" role="status"
-      >{t('searchingLocal')}</span
-    >
-  {:else if failed}<span class="suggestion-note" role="status"
-      >{t('suggestionsUnavailable')}</span
-    >
-  {:else if open && !items.length}<span class="suggestion-note" role="status"
-      >{t('noLocalSuggestions')}</span
-    >{/if}
+  {#if pending}<span class="suggestion-note" role="status">
+      {t('searchingLocal')}
+    </span>
+  {:else if failed}<span class="suggestion-note" role="status">
+      {t('suggestionsUnavailable')}
+    </span>
+  {:else if open && !items.length}<span class="suggestion-note" role="status">
+      {t('noLocalSuggestions')}
+    </span>{/if}
 </form>
 
 <style>

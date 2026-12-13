@@ -1,5 +1,40 @@
 export const translations = {
   en: {
+    transfers: 'Transfers',
+    transferIntro:
+      'Copy a video from a connected Jellyfin or SFTP server to a configured library folder.',
+    transferDisabled:
+      'Transfers are disabled. Configure them in lookout.toml to get started.',
+    transferToken: 'Transfer access token',
+    transferUnlock: 'Unlock transfers',
+    transferInvalidToken: 'The transfer access token is incorrect.',
+    transferError: 'The transfer request could not be completed.',
+    transferSource: 'Source server',
+    transferDestination: 'Destination library',
+    transferSFTP: 'SFTP',
+    transferMount: 'Writable folder',
+    transferFilter: 'Filter this folder',
+    transferSearch: 'Search Jellyfin titles',
+    transferFind: 'Find videos',
+    transferParent: 'Up one folder',
+    transferLoading: 'Loading videos…',
+    transferNoFiles: 'No videos or folders found.',
+    transferSubfolder: 'Existing subfolder (optional)',
+    transferSubfolderHint: 'Leave empty to copy into the configured folder.',
+    transferScan:
+      'Request a scan of all libraries on the destination Jellyfin server',
+    transferSelected: 'Selected video',
+    transferCopy: 'Copy video',
+    transferStatus: 'Transfer status',
+    transferCopying: 'Copying in the background…',
+    transferCopied: 'Copied',
+    transferBytes: 'bytes',
+    transferScanRequested:
+      'Jellyfin accepted the scan request. Indexing may still be in progress.',
+    transferScanFailed:
+      'The file was copied. The Jellyfin scan request failed.',
+    transferFailed: 'Copy failed.',
+    transferReady: 'Ready to copy.',
     compareFiles: 'Compare files',
     fileDifferences: 'File differences',
     hideCopy: 'Hide copy',
@@ -292,6 +327,42 @@ export const translations = {
     api: 'Read-only status API',
   },
   de: {
+    transfers: 'Übertragungen',
+    transferIntro:
+      'Kopiere ein Video von einem verbundenen Jellyfin- oder SFTP-Server in einen konfigurierten Medienordner.',
+    transferDisabled:
+      'Übertragungen sind deaktiviert. Richte sie in lookout.toml ein.',
+    transferToken: 'Zugriffstoken für Übertragungen',
+    transferUnlock: 'Übertragungen entsperren',
+    transferInvalidToken: 'Das Zugriffstoken für Übertragungen ist ungültig.',
+    transferError: 'Die Übertragungsanfrage konnte nicht abgeschlossen werden.',
+    transferSource: 'Quellserver',
+    transferDestination: 'Zielbibliothek',
+    transferSFTP: 'SFTP',
+    transferMount: 'Beschreibbarer Ordner',
+    transferFilter: 'Diesen Ordner filtern',
+    transferSearch: 'Jellyfin-Titel suchen',
+    transferFind: 'Videos suchen',
+    transferParent: 'Übergeordneter Ordner',
+    transferLoading: 'Videos werden geladen…',
+    transferNoFiles: 'Keine Videos oder Ordner gefunden.',
+    transferSubfolder: 'Vorhandener Unterordner (optional)',
+    transferSubfolderHint:
+      'Leer lassen, um direkt in den konfigurierten Ordner zu kopieren.',
+    transferScan:
+      'Alle Bibliotheken auf dem Jellyfin-Zielserver scannen lassen',
+    transferSelected: 'Ausgewähltes Video',
+    transferCopy: 'Video kopieren',
+    transferStatus: 'Übertragungsstatus',
+    transferCopying: 'Video wird im Hintergrund kopiert…',
+    transferCopied: 'Kopiert',
+    transferBytes: 'Bytes',
+    transferScanRequested:
+      'Jellyfin hat den Scan angenommen. Die Indexierung kann noch laufen.',
+    transferScanFailed:
+      'Die Datei wurde kopiert. Die Jellyfin-Scananfrage ist fehlgeschlagen.',
+    transferFailed: 'Kopieren fehlgeschlagen.',
+    transferReady: 'Bereit zum Kopieren.',
     compareFiles: 'Dateien vergleichen',
     fileDifferences: 'Dateiunterschiede',
     hideCopy: 'Kopie ausblenden',

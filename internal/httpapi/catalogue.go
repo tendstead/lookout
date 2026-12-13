@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"github.com/tendstead/lookout/internal/store"
+	"github.com/tendstead/lookout/internal/transfer"
 	"net/http"
 	"net/url"
 	"slices"
@@ -29,6 +30,7 @@ type apiOptions struct {
 	metadata    MetadataService
 	catalogue   LibraryStore
 	scans       ScanRequester
+	transfers   *transfer.Service
 }
 type Option func(*apiOptions)
 

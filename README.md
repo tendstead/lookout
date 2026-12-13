@@ -23,13 +23,13 @@ Arrival notifications identify the server that added the requested content.
 Scans default to six hours, with a configurable 24-hour stale threshold; offline
 or stale inventory stays visible as uncertain rather than being treated as missing.
 
-Lookout does not download, play, move, rename or delete media.
+Optional [Transfers](docs/configuration.md#transfers) copy a selected video from Jellyfin or SFTP into an explicitly configured library folder. Lookout leaves the source in place and preserves existing destination files.
 
 ## Run
 
 Requires Docker Engine with Compose/Buildx, Make, and an existing PostgreSQL server with a dedicated Lookout database and login role.
 
-[Configure Lookout](docs/configuration.md) with one `lookout.toml` file. Pick Jellyfin, Plex, SFTP, or SSH for each server. The TOML deployment runs with a read-only web UI and no application environment variables.
+[Configure Lookout](docs/configuration.md) with one `lookout.toml` file. Pick Jellyfin, Plex, SFTP, or SSH for each server. The TOML deployment runs with a read-only web UI by default and no application environment variables.
 
 Existing environment-based installations can follow the [migration instructions](docs/configuration.md#move-an-existing-deployment). Lookout has no application login and is intended for a trusted network.
 

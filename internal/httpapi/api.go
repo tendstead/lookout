@@ -51,6 +51,9 @@ func NewHandler(checkReady func(context.Context) error, assets fs.FS, options ..
 			serveStatic(w, r, assets)
 			return
 		}
+		if isAPI && opts.serveTransfers(w, r) {
+			return
+		}
 		if isAPI && opts.readOnly && r.Method != http.MethodGet && r.Method != http.MethodHead {
 			w.Header().Set("Allow", "GET, HEAD")
 			apiError(w, http.StatusMethodNotAllowed, "read_only", "Lookout is read-only. Manage server settings in lookout.toml.")
@@ -79,7 +82,7 @@ func NewHandler(checkReady func(context.Context) error, assets fs.FS, options ..
 			if opts.catalogue != nil {
 				stage = "catalogue"
 			}
-			jsonResponse(w, 200, map[string]any{"service": "lookout", "stage": stage, "read_only": opts.readOnly})
+			jsonResponse(w, 200, map[string]any{"service": "lookout", "stage": stage, "read_only": opts.readOnly, "transfers_enabled": opts.transfers != nil})
 			return
 		}
 		status := "ok"

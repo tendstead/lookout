@@ -39,7 +39,7 @@ Restart Lookout after editing the file. Removing a server or root stops its scan
 docker compose -f compose.toml.yaml restart app
 ```
 
-The Servers page shows each server's configured type, status, scan interval and last successful scan. Connections shows media API and Telegram health. In TOML mode, the web UI and its API are read-only. Wanted entries and follows already in the database remain visible, and scans and notifications run in the background.
+The Servers page shows each server's configured type, status, scan interval and last successful scan. Connections shows media API and Telegram health. In TOML mode, the web UI and its API are read-only by default. Wanted entries and follows already in the database remain visible, and scans and notifications run in the background.
 
 ## Move an existing deployment
 
@@ -50,3 +50,53 @@ For native installations, `lookout -config /path/to/lookout.toml` accepts an opt
 The new configuration uses its own tokens at runtime. PostgreSQL retains library history, and an existing connection retains its identity when imported under its original server ID and provider. Keep your existing `connection-key` and legacy settings for rollback. If you change a media server URL in TOML, re-enter its token before using that connection in the legacy UI.
 
 Start with `compose.toml.yaml` once the config is ready. The old Compose files and environment-based startup remain available during migration.
+
+## Transfers
+
+Transfers are opt-in. The **Transfers** page lists videos from the Jellyfin
+connections and SFTP roots already configured in `[[servers]]`. The app uses
+the configured API tokens and SSH credentials on the server. Jellyfin sources
+must allow original-file downloads for the chosen item.
+
+Generate a random transfer access token (for example with `openssl rand -hex 32`)
+and save it in a private file alongside `lookout.toml`, readable by the Lookout
+process. Enter this token on the **Transfers** page. Use HTTPS or the local
+loopback address. Keep Lookout on a trusted network.
+
+```toml
+[transfers]
+token_file = "transfers-token"
+
+[[transfers.destinations]]
+id = "test-library"
+name = "Jellyfin test library"
+path = "/mnt/media-test"
+# Optional configured Jellyfin server ID. Enables the explicit scan checkbox.
+jellyfin_server = "family"
+```
+
+Without `sftp_server`, `path` is an absolute folder visible and writable to
+the Lookout process. Jellyfin must index the same storage. For Docker, use
+a Compose override or your deployment's storage settings to bind mount only
+the intended media folder at that path. The default Compose file supplies no
+writable media mounts.
+
+For a remote write, set `sftp_server` to an existing server with `type = "sftp"`.
+In that case `path` is absolute from that SFTP account's point of view. Use a
+dedicated account or filesystem permissions that limit write access to the
+destination. Both modes require hard links so a completed copy can be published
+atomically without replacing an existing file. SFTP needs the OpenSSH hard-link
+extension. Verify this with a disposable copy if using an SMB/NFS mount.
+
+Select a source, video, and destination. An optional relative subfolder must
+already exist under that destination. Lookout preserves the filename, so choose
+the folder that matches Jellyfin's movie or episode layout. A destination API
+token can request an all-library scan when explicitly selected. Jellyfin
+indexes files from storage. An API token alone cannot write to that storage.
+The UI shows whether a copy succeeded and whether the scan request was accepted.
+
+One copy runs at a time in a single Lookout instance. The last result stays in
+memory until restart. A failed transfer never exposes an incomplete video. An
+interrupted SFTP connection or process restart can leave a hidden
+`.lookout-*.partial` staging file if cleanup cannot finish. Confirm the job is
+stopped before removing such files. Transfers do not resume after restart.

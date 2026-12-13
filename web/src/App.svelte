@@ -11,6 +11,7 @@
   import Releases from './lib/Releases.svelte';
   import Servers from './lib/Servers.svelte';
   import Wanted from './lib/Wanted.svelte';
+  import Transfers from './lib/Transfers.svelte';
   let locale = $state<Locale>('en');
   let dark = $state(false);
   let limitWidth = $state(false);
@@ -18,6 +19,7 @@
   let pathname = $state(window.location.pathname);
   let checking = $state(true);
   let readOnly = $state(true);
+  let transfersEnabled = $state(false);
   let service = $state<boolean | null>(null);
   let database = $state<boolean | null>(null);
   let checked = $state<Date | null>(null);
@@ -37,6 +39,16 @@
       href: '/file-differences',
       icon: LibraryIcon,
     },
+    ...(transfersEnabled
+      ? [
+          {
+            id: 'transfers',
+            label: t('transfers'),
+            href: '/transfers',
+            icon: SystemIcon,
+          },
+        ]
+      : []),
     { id: 'servers', label: t('servers'), href: '/servers', icon: SystemIcon },
     { id: 'sources', label: t('sources'), href: '/sources', icon: SystemIcon },
     {
@@ -48,6 +60,7 @@
     { id: 'system', label: t('system'), href: '/system', icon: SystemIcon },
   ]);
   const isFileDifferences = $derived(pathname === '/file-differences');
+  const isTransfers = $derived(pathname === '/transfers');
   const isWanted = $derived(pathname === '/wanted');
   const isServers = $derived(pathname === '/servers');
   const isSystem = $derived(pathname === '/system');
@@ -78,7 +91,7 @@
   $effect(() => {
     document.documentElement.lang = locale;
     document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    document.title = `${isFileDifferences ? t('fileDifferences') : isSystem ? t('system') : isConnections ? t('connections') : t('overview')} · Lookout`;
+    document.title = `${isTransfers ? t('transfers') : isFileDifferences ? t('fileDifferences') : isSystem ? t('system') : isConnections ? t('connections') : t('overview')} · Lookout`;
   });
   async function check() {
     checking = true;
@@ -106,7 +119,11 @@
         cache: 'no-store',
         signal: AbortSignal.timeout(4000),
       });
-      if (response.ok) readOnly = (await response.json()).read_only !== false;
+      if (response.ok) {
+        const mode = await response.json();
+        readOnly = mode.read_only !== false;
+        transfersEnabled = mode.transfers_enabled === true;
+      }
     } catch {
       // Keep the UI read-only if the deployment mode is unavailable.
     }
@@ -139,23 +156,25 @@
 <AppShell
   brand="Tendstead"
   appLabel="Lookout"
-  pageTitle={isFileDifferences
-    ? t('fileDifferences')
-    : isWanted
-      ? t('wanted')
-      : isServers
-        ? t('servers')
-        : isReleases
-          ? t('releases')
-          : isConnections
-            ? t('connections')
-            : isSystem
-              ? t('system')
-              : isSources
-                ? t('sources')
-                : isDetail
-                  ? t('library')
-                  : t('overview')}
+  pageTitle={isTransfers
+    ? t('transfers')
+    : isFileDifferences
+      ? t('fileDifferences')
+      : isWanted
+        ? t('wanted')
+        : isServers
+          ? t('servers')
+          : isReleases
+            ? t('releases')
+            : isConnections
+              ? t('connections')
+              : isSystem
+                ? t('system')
+                : isSources
+                  ? t('sources')
+                  : isDetail
+                    ? t('library')
+                    : t('overview')}
   {pathname}
   {destinations}
   mobilePrimaryIds={['overview', 'releases', 'sources']}
@@ -204,14 +223,17 @@
     class:width-limited={isGallery && limitWidth}
   >
     {#if !isSystem}
-      {#if !isWanted && !isServers && !isSources && !isDetail && !isConnections && !isReleases && !isFileDifferences}<section
+      {#if !isWanted && !isServers && !isSources && !isDetail && !isConnections && !isReleases && !isFileDifferences && !isTransfers}<section
           class="intro"
         >
           <p class="eyebrow">{t('local')}</p>
           <h2>{t('headline')}</h2>
           <p class="lead">{t('intro')}</p>
         </section>{/if}
-      {#if isFileDifferences}<FileDifferences
+      {#if isTransfers}<Transfers
+          {locale}
+          enabled={transfersEnabled}
+        />{:else if isFileDifferences}<FileDifferences
           {locale}
           {showFlags}
         />{:else if isWanted}<Wanted

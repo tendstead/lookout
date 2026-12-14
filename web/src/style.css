@@ -854,6 +854,10 @@ dd a {
 .server-badge.uncertain {
   border-style: dashed;
 }
+.server-badge.my-server {
+  font-weight: 700;
+  border-color: var(--ts-primary);
+}
 .server-filter {
   display: flex;
   align-items: center;

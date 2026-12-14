@@ -7,7 +7,7 @@
   import LibrarySearch from './LibrarySearch.svelte';
   import ServerFilter from './ServerFilter.svelte';
   import ServerBadges from './ServerBadges.svelte';
-  import { api, type Availability } from './server-types';
+  import { api, type Availability, type Server } from './server-types';
   import { fileSize, type FileItem } from './file-comparison';
   import TitleComparison from './TitleComparison.svelte';
   type Title = {
@@ -67,6 +67,10 @@
   let search = $state('');
   let category = $state('');
   let server = $state('');
+  let servers = $state<Server[]>([]);
+  let myServer = $state('');
+  let initializingFilter = $state(false);
+  const myServerKey = 'lookout.myServer';
   let mergeID = $state('');
   let offset = $state(0);
   let total = $state(0);
@@ -161,6 +165,35 @@
     offset = 0;
     await load();
   }
+  function reloadServerFilter() {
+    offset = 0;
+    void load();
+  }
+  function saveMyServer(id: string) {
+    myServer = id;
+    try {
+      if (id) localStorage.setItem(myServerKey, id);
+      else localStorage.removeItem(myServerKey);
+    } catch {
+      /* preferences remain usable when storage is unavailable */
+    }
+  }
+  async function initializeServerFilter(saved: string) {
+    initializingFilter = Boolean(saved);
+    try {
+      const data = await api('/api/v1/servers');
+      servers = data.items;
+      if (servers.some(({ id }) => id === saved)) {
+        myServer = saved;
+        server = saved;
+      }
+    } catch {
+      // Use All servers if the configured list cannot be loaded.
+    } finally {
+      initializingFilter = false;
+      if (saved) void load();
+    }
+  }
   async function scan(id: string) {
     notice = '';
     try {
@@ -176,7 +209,15 @@
     }
   }
   onMount(() => {
-    void load();
+    let saved = '';
+    try {
+      saved = localStorage.getItem(myServerKey) ?? '';
+    } catch {
+      /* use defaults */
+    }
+    if (mode === 'overview') void initializeServerFilter(saved);
+    if (mode === 'detail') myServer = saved;
+    if (mode !== 'overview' || !saved) void load();
     const timer = setInterval(() => {
       if (mode === 'sources') void load();
     }, 15000);
@@ -282,6 +323,9 @@
       <div class="source-list">
         {#each detail.servers || [] as host}<article class="source-card">
             <h4>{host.name}</h4>
+            {#if host.server_id === myServer}
+              <span class="server-badge my-server">{t('myServer')}</span>
+            {/if}
             <p>
               {t(
                 host.status === 'available'
@@ -374,7 +418,11 @@
       </ul>
     </section>{/if}
 {:else}
-  <section class="library-toolbar" aria-label={t('library')}>
+  <section
+    class="library-toolbar"
+    aria-label={t('library')}
+    inert={initializingFilter}
+  >
     <div class="library-totals">
       <strong data-testid="library-total">
         {total.toLocaleString(locale)}
@@ -386,12 +434,29 @@
     </div>
     <ServerFilter
       {locale}
+      options={servers}
       bind:value={server}
-      onchange={() => {
-        offset = 0;
-        void load();
-      }}
+      onchange={reloadServerFilter}
     />
+    {#if servers.length}
+      <label class="server-filter">
+        {t('myServer')}
+        <select
+          value={myServer}
+          onchange={(event) => {
+            const id = event.currentTarget.value;
+            saveMyServer(id);
+            server = id;
+            reloadServerFilter();
+          }}
+        >
+          <option value="">{t('noMyServer')}</option>
+          {#each servers as option (option.id)}
+            <option value={option.id}>{option.name}</option>
+          {/each}
+        </select>
+      </label>
+    {/if}
     <LibrarySearch
       {locale}
       {category}
@@ -432,7 +497,7 @@
         </div>
         <div class="title-card-text">
           <h3>{title.name}</h3>
-          <ServerBadges servers={title.servers} {locale} />
+          <ServerBadges servers={title.servers} {locale} {myServer} />
           <p>
             {title.year ? title.year + ' · ' : ''}{title.file_count}
             {t('files')}

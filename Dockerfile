@@ -7,7 +7,7 @@ RUN npm ci --no-audit --no-fund
 COPY web/ ./
 RUN npm run build && node scripts/collect-notices.mjs
 
-FROM golang:1.27.4 AS backend
+FROM golang:1.27.5 AS backend
 WORKDIR /src
 COPY go.mod go.sum ./
 COPY scripts/collect-go-notices.sh /tmp/collect-go-notices.sh

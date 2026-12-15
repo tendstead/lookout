@@ -1,4 +1,4 @@
-FROM node:26.13.1-alpine AS frontend
+FROM node:26.15.0-alpine AS frontend
 WORKDIR /src/web
 RUN npm install --global npm@12.2.2 --no-audit --no-fund
 COPY web/package*.json ./

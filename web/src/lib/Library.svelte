@@ -178,20 +178,28 @@
       /* preferences remain usable when storage is unavailable */
     }
   }
-  async function initializeServerFilter(saved: string) {
-    initializingFilter = Boolean(saved);
+  async function initializeLibrary() {
+    let saved = '';
+    try {
+      saved = localStorage.getItem(myServerKey) ?? '';
+    } catch {
+      /* use defaults */
+    }
+    if (mode === 'detail' || !saved) void load();
+    if (mode === 'detail' && !saved) return;
+    initializingFilter = mode === 'overview' && Boolean(saved);
     try {
       const data = await api('/api/v1/servers');
       servers = data.items;
       if (servers.some(({ id }) => id === saved)) {
         myServer = saved;
-        server = saved;
+        if (mode === 'overview') server = saved;
       }
     } catch {
-      // Use All servers if the configured list cannot be loaded.
+      // Keep the saved preference through temporary server list failures.
     } finally {
       initializingFilter = false;
-      if (saved) void load();
+      if (mode === 'overview' && saved) void load();
     }
   }
   async function scan(id: string) {
@@ -209,15 +217,11 @@
     }
   }
   onMount(() => {
-    let saved = '';
-    try {
-      saved = localStorage.getItem(myServerKey) ?? '';
-    } catch {
-      /* use defaults */
+    if (mode !== 'sources') {
+      void initializeLibrary();
+      return;
     }
-    if (mode === 'overview') void initializeServerFilter(saved);
-    if (mode === 'detail') myServer = saved;
-    if (mode !== 'overview' || !saved) void load();
+    void load();
     const timer = setInterval(() => {
       if (mode === 'sources') void load();
     }, 15000);

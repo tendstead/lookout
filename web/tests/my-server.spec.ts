@@ -70,9 +70,13 @@ test('My server opens the Library and is highlighted across copies', async ({
   await expect(card).toContainText('Home Library');
   await expect(card).toContainText('My server');
   await expect(card).not.toContainText('Shared Library');
+  await filter.selectOption('shared');
+  await expect(card).toContainText('Shared Library');
+  await expect(card).not.toContainText('My server');
   await filter.selectOption('');
   await expect(preference).toHaveValue('home');
-  await expect(card).toContainText('Shared Library');
+  await expect(card.locator('.server-badge')).toHaveCount(2);
+  await expect(card.locator('.my-server')).toContainText('Home Library');
   await card.click();
   const home = page.getByRole('article').filter({ hasText: 'Home Library' });
   const shared = page
@@ -85,7 +89,10 @@ test('My server opens the Library and is highlighted across copies', async ({
 
   if (testInfo.project.name === 'mobile') {
     await home.scrollIntoViewIfNeeded();
-    const path = testInfo.outputPath('my-server.png');
+    const path =
+      process.env.UPDATE_SCREENSHOTS === '1'
+        ? '../docs/screenshots/my-server.png'
+        : testInfo.outputPath('my-server.png');
     await page.screenshot({ path });
     await testInfo.attach('My server on mobile', {
       path,

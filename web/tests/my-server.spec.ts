@@ -88,7 +88,15 @@ test('My server opens the Library and is highlighted across copies', async ({
   await expect(shared).not.toContainText('My server');
 
   if (testInfo.project.name === 'mobile') {
-    await home.scrollIntoViewIfNeeded();
+    await home.evaluate((element) =>
+      element.scrollIntoView({ block: 'center' }),
+    );
+    await expect(home).toBeInViewport();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
     const path =
       process.env.UPDATE_SCREENSHOTS === '1'
         ? '../docs/screenshots/my-server.png'
@@ -139,6 +147,15 @@ test('a configured offline server remains selected until it is removed', async (
     .filter({ hasText: 'Home Library' });
   await expect(badge).toContainText('My server');
   await expect(badge).toHaveAttribute('title', 'Uncertain / needs checking');
+
+  home.name = 'Renamed Library';
+  home.status = 'stale';
+  await page.reload();
+  await expect(filter).toHaveValue('home');
+  await expect(preference).toHaveValue('home');
+  const renamed = page.locator('.server-badge').filter({ hasText: home.name });
+  await expect(renamed).toContainText('My server');
+  await expect(renamed).toHaveAttribute('title', 'Uncertain / needs checking');
 
   servers.shift();
   await page.reload();

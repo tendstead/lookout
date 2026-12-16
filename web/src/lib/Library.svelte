@@ -185,9 +185,11 @@
     } catch {
       /* use defaults */
     }
-    if (mode === 'detail' || !saved) void load();
+    // Only the initial filtered title request depends on the configured IDs.
+    const waitForServers = mode === 'overview' && Boolean(saved);
+    if (!waitForServers) void load();
     if (mode === 'detail' && !saved) return;
-    initializingFilter = mode === 'overview' && Boolean(saved);
+    initializingFilter = waitForServers;
     try {
       const data = await api('/api/v1/servers');
       servers = data.items;
@@ -199,7 +201,7 @@
       // Keep the saved preference through temporary server list failures.
     } finally {
       initializingFilter = false;
-      if (mode === 'overview' && saved) void load();
+      if (waitForServers) void load();
     }
   }
   async function scan(id: string) {

@@ -6,9 +6,16 @@
     locale,
     value = $bindable(''),
     onchange,
-  }: { locale: Locale; value?: string; onchange: () => void } = $props();
+    options,
+  }: {
+    locale: Locale;
+    value?: string;
+    onchange: () => void;
+    options?: Server[];
+  } = $props();
   let servers = $state<Server[]>([]);
   onMount(() => {
+    if (options !== undefined) return;
     void api('/api/v1/servers')
       .then((v) => (servers = v.items))
       .catch(() => {});
@@ -19,7 +26,9 @@
   {translate(locale, 'servers')}<select bind:value onchange={() => onchange()}>
     <option value="">
       {translate(locale, 'allServers')}
-    </option>{#each servers as server}<option value={server.id}>
+    </option>{#each options ?? servers as server (server.id)}<option
+        value={server.id}
+      >
         {server.name}
       </option>{/each}
   </select>

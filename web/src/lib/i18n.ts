@@ -50,6 +50,8 @@ export const translations = {
     serverName: 'Server name',
     configFileHint: 'Manage these settings in lookout.toml.',
     allServers: 'All servers',
+    myServer: 'My server',
+    noMyServer: 'None',
     serversHint:
       'Name your servers and choose how often their inventory is checked. Failed checks retain the last known copies.',
     scanHours: 'Scan interval (hours)',
@@ -342,6 +344,8 @@ export const translations = {
     serverName: 'Servername',
     configFileHint: 'Verwalte diese Einstellungen in lookout.toml.',
     allServers: 'Alle Server',
+    myServer: 'Mein Server',
+    noMyServer: 'Keiner',
     serversHint:
       'Benenne deine Server und lege die Prüfintervalle fest. Bei Fehlern bleiben zuletzt bekannte Kopien erhalten.',
     scanHours: 'Scanintervall (Stunden)',

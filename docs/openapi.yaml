@@ -1240,6 +1240,7 @@
       },
       "post": {
         "summary": "Add Wanted title/season/episode with quiet baseline",
+        "description": "Movies and numbered episodes may include destination_server_id to track arrivals on one configured server. Repeated requests for that destination return the existing entry.",
         "responses": {
           "201": {
             "description": "Successful operation; see docs/api.md for JSON contract"

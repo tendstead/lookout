@@ -66,6 +66,8 @@ export const translations = {
     wantedYear: 'Year (optional)',
     wantedSeason: 'Season (optional)',
     wantedEpisode: 'Episode (optional)',
+    wantOnServer: 'Want on my server',
+    wantedDestination: 'Destination',
     addWanted: 'Add to Wanted',
     removeWanted: 'Remove from Wanted',
     wantedHint:
@@ -360,6 +362,8 @@ export const translations = {
     wantedYear: 'Jahr (optional)',
     wantedSeason: 'Staffel (optional)',
     wantedEpisode: 'Folge (optional)',
+    wantOnServer: 'Auf meinem Server wünschen',
+    wantedDestination: 'Zielserver',
     addWanted: 'Zur Wunschliste hinzufügen',
     removeWanted: 'Von Wunschliste entfernen',
     wantedHint:

@@ -4,6 +4,7 @@
   import { api } from './server-types';
   type Entry = {
     id: string;
+    destination_server_id?: string;
     name: string;
     category: string;
     year?: number;
@@ -143,7 +144,12 @@
         {/if}<strong>{label(item.status)}</strong>
       </p>
       {#each item.servers as server}<div class="wanted-server">
-          <strong>{server.name}</strong><span>
+          <strong
+            >{#if server.server_id === item.destination_server_id}{t(
+                'wantedDestination',
+              )}:
+            {/if}{server.name}</strong
+          ><span>
             {label(server.status)}
           </span>{#if server.content.length}<p>
               {server.content.slice(0, 12).join(', ')}{server.content.length >

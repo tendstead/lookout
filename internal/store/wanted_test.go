@@ -116,3 +116,54 @@ func TestWantedEpisodeArrivalsAreCoalescedPerServer(t *testing.T) {
 		t.Fatal("arrival flood", d, e)
 	}
 }
+
+func TestWantedDestination(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	identityFixture(t, s, "shared", "Film", "tt1")
+	identityFixture(t, s, "home", "Other", "tt2")
+	request := Wanted{Name: "Film", Category: "movie", ProviderIDs: map[string]string{"imdb": "tt1"}, DestinationServerID: "home"}
+	first, err := s.AddWanted(ctx, request)
+	if err != nil || first.Status != "missing" || len(first.Servers) != 2 || first.Servers[1].Status != "available" {
+		t.Fatal(first, err)
+	}
+	again, err := s.AddWanted(ctx, request)
+	if err != nil || first.ID != again.ID {
+		t.Fatal(again, err)
+	}
+	check := func(status string, notify bool) {
+		t.Helper()
+		items, err := s.ListWanted(ctx)
+		if err != nil || len(items) != 1 || items[0].DestinationServerID != "home" || items[0].Status != status {
+			t.Fatal(items, err)
+		}
+		if err = s.RefreshWanted(ctx, true); err != nil {
+			t.Fatal(err)
+		}
+		d, err := s.ClaimWantedNotification(ctx, time.Now())
+		if err != nil || (d != nil) != notify || d != nil && d.ServerName != "home" {
+			t.Fatal(d, err)
+		}
+	}
+	check("missing", false)
+	// A new third-party copy after the baseline must not enqueue a notification.
+	identityFixture(t, s, "another", "Film", "tt1")
+	check("missing", false)
+	identityFixture(t, s, "home", "Film", "tt1")
+	if _, err = s.pool.Exec(ctx, `UPDATE library_sources SET last_success=now()-interval '30 days' WHERE server_id='home'`); err != nil {
+		t.Fatal(err)
+	}
+	check("uncertain", false)
+	if _, err = s.pool.Exec(ctx, `UPDATE library_sources SET last_success=now() WHERE server_id='home'`); err != nil {
+		t.Fatal(err)
+	}
+	check("available", true)
+	request.DestinationServerID = ""
+	all, err := s.AddWanted(ctx, request)
+	if err != nil || all.ID == first.ID || all.Status != "available" {
+		t.Fatal(all, err)
+	}
+}

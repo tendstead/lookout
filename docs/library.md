@@ -314,11 +314,19 @@ Manual entry and matching use your stored catalogue; no external search is requi
 Exact provider IDs are preferred; a unique title/year can match without IDs.
 Ambiguous identities/numbering require checking instead of a definite missing claim.
 
+To track a copy on a particular server, choose **My server** in Library. Switch
+the server filter to view another library, open a movie or select a numbered
+episode on its title page, then choose **Want on my server**. Wanted labels the
+destination and shows other copies alongside it. Changing the preference leaves
+saved destinations unchanged. Only a confirmed copy on the destination counts
+for availability and arrival alerts. Stale or offline inventory is uncertain.
+This tracks inventory only and never transfers files.
+
 A whole-series request means any episode; a season request means any numbered
 episode in that season; an episode request requires its explicit season/number.
 “Available” for a season is not a claim of completeness—use Missing seasons for
 comparison against expected aired episodes. Wanted shows server names and matched
-content. At least one fresh available copy establishes availability; otherwise any
+content. For all-server requests, at least one fresh available copy establishes availability; otherwise any
 relevant stale/failed source makes absence uncertain.
 
 Adding a request establishes a quiet baseline for already observed copies. Later

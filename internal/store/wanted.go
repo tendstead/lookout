@@ -13,15 +13,16 @@ import (
 )
 
 type Wanted struct {
-	ID          string            `json:"id"`
-	Name        string            `json:"name"`
-	Category    string            `json:"category"`
-	Year        *int              `json:"year,omitempty"`
-	ProviderIDs map[string]string `json:"provider_ids"`
-	Season      *int              `json:"season,omitempty"`
-	Episode     *int              `json:"episode,omitempty"`
-	Status      string            `json:"status"`
-	Servers     []WantedServer    `json:"servers"`
+	DestinationServerID string            `json:"destination_server_id,omitempty"`
+	ID                  string            `json:"id"`
+	Name                string            `json:"name"`
+	Category            string            `json:"category"`
+	Year                *int              `json:"year,omitempty"`
+	ProviderIDs         map[string]string `json:"provider_ids"`
+	Season              *int              `json:"season,omitempty"`
+	Episode             *int              `json:"episode,omitempty"`
+	Status              string            `json:"status"`
+	Servers             []WantedServer    `json:"servers"`
 }
 type WantedServer struct {
 	ServerID string   `json:"server_id"`
@@ -32,6 +33,9 @@ type WantedServer struct {
 type wantedUnit struct{ server, key, description string }
 
 func validateWanted(v *Wanted) error {
+	if v.DestinationServerID != "" && v.Category == "series" && v.Episode == nil {
+		return errors.New("destination requires an episode")
+	}
 	v.Name = strings.TrimSpace(v.Name)
 	if v.Name == "" || len(v.Name) > 300 || (v.Category != "movie" && v.Category != "series") || (v.Year != nil && (*v.Year < 1800 || *v.Year > 3000)) || (v.Season != nil && (*v.Season < 0 || *v.Season > 1000 || v.Category != "series")) || (v.Episode != nil && (v.Season == nil || *v.Episode < 1 || *v.Episode > 100000)) {
 		return errors.New("invalid wanted target")
@@ -72,7 +76,24 @@ func (s *Store) AddWanted(ctx context.Context, v Wanted) (Wanted, error) {
 	if !locked {
 		return v, errors.New("Wanted is updating; retry shortly")
 	}
-	if e = tx.QueryRow(ctx, `INSERT INTO wanted_entries(name,category,year,provider_ids,season,episode) VALUES($1,$2,$3,$4,$5,$6) RETURNING id::text`, v.Name, v.Category, v.Year, raw, v.Season, v.Episode).Scan(&v.ID); e != nil {
+	// The same lock protects this identity check and the insert. A repeated
+	// request must preserve the original arrival history.
+	if v.DestinationServerID != "" {
+		entries, err := s.wantedEntries(ctx)
+		if err != nil {
+			return v, err
+		}
+		for _, existing := range entries {
+			if existing.DestinationServerID != v.DestinationServerID || !sameNumber(existing.Season, v.Season) || !sameNumber(existing.Episode, v.Episode) {
+				continue
+			}
+			if ok, _ := wantedMatches(existing, Title{Name: v.Name, Category: v.Category, Year: v.Year, ProviderIDs: v.ProviderIDs}); ok {
+				_, err = s.wantedEvidence(ctx, &existing)
+				return existing, err
+			}
+		}
+	}
+	if e = tx.QueryRow(ctx, `INSERT INTO wanted_entries(name,category,year,provider_ids,season,episode,destination_server_id) VALUES($1,$2,$3,$4,$5,$6,NULLIF($7,'')) RETURNING id::text`, v.Name, v.Category, v.Year, raw, v.Season, v.Episode, v.DestinationServerID).Scan(&v.ID); e != nil {
 		return v, e
 	}
 	units, e := s.wantedEvidence(ctx, &v, true)
@@ -94,7 +115,7 @@ func (s *Store) DeleteWanted(ctx context.Context, id string) error {
 	return e
 }
 func (s *Store) wantedEntries(ctx context.Context) ([]Wanted, error) {
-	rows, e := s.pool.Query(ctx, `SELECT id::text,name,category,year,provider_ids,season,episode FROM wanted_entries ORDER BY lower(name),id`)
+	rows, e := s.pool.Query(ctx, `SELECT id::text,name,category,year,provider_ids,season,episode,COALESCE(destination_server_id,'') FROM wanted_entries ORDER BY lower(name),id`)
 	if e != nil {
 		return nil, e
 	}
@@ -103,7 +124,7 @@ func (s *Store) wantedEntries(ctx context.Context) ([]Wanted, error) {
 	for rows.Next() {
 		var v Wanted
 		var raw []byte
-		if e = rows.Scan(&v.ID, &v.Name, &v.Category, &v.Year, &raw, &v.Season, &v.Episode); e != nil {
+		if e = rows.Scan(&v.ID, &v.Name, &v.Category, &v.Year, &raw, &v.Season, &v.Episode, &v.DestinationServerID); e != nil {
 			return nil, e
 		}
 		if e = json.Unmarshal(raw, &v.ProviderIDs); e != nil {
@@ -125,6 +146,8 @@ func (s *Store) ListWanted(ctx context.Context) ([]Wanted, error) {
 	}
 	return items, nil
 }
+func sameNumber(a, b *int) bool { return a == b || a != nil && b != nil && *a == *b }
+
 func sameKind(category, kind string) bool {
 	return (category == "series" || category == "anime_series") == (kind == "series")
 }
@@ -159,11 +182,16 @@ func wantedMatches(w Wanted, t Title) (bool, bool) {
 }
 func (s *Store) wantedEvidence(ctx context.Context, w *Wanted, baseline ...bool) ([]wantedUnit, error) {
 	type scope struct {
-		v     WantedServer
-		ready bool
+		v         WantedServer
+		ready     bool
+		uncertain bool
 	}
 	scopes := map[string]*scope{}
-	rows, e := s.pool.Query(ctx, `SELECT v.id,v.name,bool_and(ls.status='ready' AND ls.last_success IS NOT NULL AND ls.last_success>now()-make_interval(hours=>v.stale_hours)) FROM library_servers v JOIN library_sources ls ON ls.server_id=v.id WHERE ($1='series' AND ls.category IN('series','anime_series')) OR ($1='movie' AND ls.category IN('movie','anime_movie')) GROUP BY v.id ORDER BY v.name`, w.Category)
+	rows, e := s.pool.Query(ctx, `SELECT v.id,v.name,
+ bool_and(ls.status='ready' AND ls.last_success IS NOT NULL AND ls.last_success>now()-make_interval(hours=>v.stale_hours))
+ FROM library_servers v LEFT JOIN library_sources ls ON ls.server_id=v.id AND
+ (($1='series' AND ls.category IN('series','anime_series')) OR ($1='movie' AND ls.category IN('movie','anime_movie')))
+ WHERE ls.id IS NOT NULL OR v.id=$2 GROUP BY v.id`, w.Category, w.DestinationServerID)
 	if e != nil {
 		return nil, e
 	}
@@ -174,7 +202,7 @@ func (s *Store) wantedEvidence(ctx context.Context, w *Wanted, baseline ...bool)
 			rows.Close()
 			return nil, e
 		}
-		scopes[id] = &scope{WantedServer{ServerID: id, Name: name, Status: "missing", Content: []string{}}, ready}
+		scopes[id] = &scope{v: WantedServer{ServerID: id, Name: name, Status: "missing", Content: []string{}}, ready: ready}
 	}
 	e = rows.Err()
 	rows.Close()
@@ -231,18 +259,18 @@ func (s *Store) wantedEvidence(ctx context.Context, w *Wanted, baseline ...bool)
 				continue
 			}
 			if f.Observation == "unconfirmed" {
-				ambiguous = true
+				scope.uncertain = true
 			}
 			if f.Observation != "observed" && f.Observation != "stable" {
 				continue
 			}
-			if !scope.ready && !(len(baseline) > 0 && baseline[0]) {
+			if !scope.ready && (w.DestinationServerID != "" || !(len(baseline) > 0 && baseline[0])) {
 				continue
 			}
 			keys := []wantedUnit{}
 			if w.Category == "movie" {
 				keys = append(keys, wantedUnit{f.ServerID, "movie", "Movie"})
-			} else if f.Season != nil && len(f.Episodes) > 0 && f.Numbering == "season_episode" {
+			} else if f.Season != nil && len(f.Episodes) > 0 && (f.Numbering == "season_episode" || w.DestinationServerID != "" && f.Numbering == "nfo") {
 				for _, ep := range f.Episodes {
 					if w.Season != nil && *w.Season != *f.Season || w.Episode != nil && *w.Episode != ep {
 						continue
@@ -252,7 +280,7 @@ func (s *Store) wantedEvidence(ctx context.Context, w *Wanted, baseline ...bool)
 			} else if w.Season == nil {
 				keys = append(keys, wantedUnit{f.ServerID, fmt.Sprintf("entry:%d", f.ID), "Episode (numbering unknown)"})
 			} else {
-				ambiguous = true
+				scope.uncertain = true
 			}
 			for _, u := range keys {
 				key := u.server + ":" + u.key
@@ -260,9 +288,18 @@ func (s *Store) wantedEvidence(ctx context.Context, w *Wanted, baseline ...bool)
 					continue
 				}
 				seen[key] = true
-				units = append(units, u)
+				if w.DestinationServerID == "" || w.DestinationServerID == u.server {
+					units = append(units, u)
+				}
 				scope.v.Content = append(scope.v.Content, u.description)
 			}
+		}
+	}
+	// Legacy requests report ambiguous file evidence across all servers.
+	// For a pinned request only the affected server is uncertain.
+	if w.DestinationServerID == "" {
+		for _, scope := range scopes {
+			ambiguous = ambiguous || scope.uncertain
 		}
 	}
 	w.Status = "missing"
@@ -270,10 +307,13 @@ func (s *Store) wantedEvidence(ctx context.Context, w *Wanted, baseline ...bool)
 	for _, scope := range scopes {
 		if len(scope.v.Content) > 0 {
 			scope.v.Status = "available"
-		} else if !scope.ready || ambiguous {
+		} else if !scope.ready || ambiguous || scope.uncertain {
 			scope.v.Status = "uncertain"
 		}
 		w.Servers = append(w.Servers, scope.v)
+		if w.DestinationServerID != "" && scope.v.ServerID != w.DestinationServerID {
+			continue
+		}
 		if scope.v.Status == "available" {
 			w.Status = "available"
 		} else if scope.v.Status == "uncertain" && w.Status != "available" {

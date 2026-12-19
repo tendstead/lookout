@@ -9,6 +9,7 @@
   import ServerBadges from './ServerBadges.svelte';
   import { api, type Availability, type Server } from './server-types';
   import { fileSize, type FileItem } from './file-comparison';
+  import { remoteEpisodes } from './wanted';
   import TitleComparison from './TitleComparison.svelte';
   type Title = {
     servers?: Availability[];
@@ -138,7 +139,27 @@
       if (current === version) loading = false;
     }
   }
-  async function wanted() {
+  const destination = $derived(servers.find((s) => s.id === myServer));
+  const episodes = $derived(
+    detail && destination && detail.category.includes('series')
+      ? remoteEpisodes(detail.files, detail.servers ?? [], myServer)
+      : [],
+  );
+  const remoteMovie = $derived(
+    detail &&
+      !detail.category.includes('series') &&
+      detail.servers?.some(
+        (s) => s.server_id !== myServer && s.status === 'available',
+      ) &&
+      !detail.servers.some(
+        (s) => s.server_id === myServer && s.status === 'available',
+      ),
+  );
+  let selectedEpisode = $state(0);
+  async function wanted(
+    destination_server_id?: string,
+    target?: { season: number; episode: number },
+  ) {
     if (!detail) return;
     try {
       await api('/api/v1/wanted', {
@@ -146,6 +167,8 @@
         category: detail.category.includes('series') ? 'series' : 'movie',
         year: detail.year,
         provider_ids: detail.provider_ids,
+        destination_server_id,
+        ...target,
       });
       notice = 'wantedSaved';
     } catch {
@@ -363,6 +386,29 @@
         >
           {t('addWanted')}
         </button>
+        {#if destination && detail.match_status !== 'review'}
+          {#if episodes.length}
+            <label
+              >{t('episode')}
+              <select bind:value={selectedEpisode}>
+                {#each episodes as target, i}
+                  <option value={i}
+                    >{t('season')}
+                    {target.season} · {t('episode')}
+                    {target.episode}</option
+                  >
+                {/each}
+              </select></label
+            >
+          {/if}
+          {#if episodes.length || remoteMovie}
+            <button
+              class="catalogue-button"
+              onclick={() => void wanted(myServer, episodes[selectedEpisode])}
+              >{t('wantOnServer')} · {destination.name}</button
+            >
+          {/if}
+        {/if}
         <details class="source-card">
           <summary>{t('identityReview')}</summary>
           <p>{t('identityHint')}</p>

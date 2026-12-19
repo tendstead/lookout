@@ -23,7 +23,7 @@ work returns 202; a busy/disabled worker returns 409. Errors have the form
 | `/api/v1/servers` | GET, HEAD | `{items:[{id,name,scan_hours,stale_hours,status,last_success}]}`. |
 | `/api/v1/servers/{id}` | POST | `{name,scan_hours,stale_hours}`; editable display name and inventory timing. |
 | `/api/v1/wanted` | GET, HEAD | `{items}` with aggregate status and per-server matching content. |
-| `/api/v1/wanted` | POST | `{name,category,year?,provider_ids?,season?,episode?}`; category movie/series; quiet baseline. |
+| `/api/v1/wanted` | POST | `{name,category,year?,provider_ids?,season?,episode?,destination_server_id?}`; category movie/series; quiet baseline. |
 | `/api/v1/wanted/{id}/remove` | POST | Remove request and its pending arrivals; `{}`. |
 | `/api/v1/titles/{id}/identity` | POST | `{target_id}`; merge into compatible title, or empty target to split. |
 | `/api/v1/sources` | GET, HEAD | Configured sources and scan health. |
@@ -92,5 +92,10 @@ never deletes original inventory evidence. Availability states are `available`,
 `missing`, `uncertain`; server health additionally uses ready/scanning/stale/error/pending.
 Wanted POST accepts only movie/series categories; an episode requires a season and
 only episodic requests accept season/episode. Provider IDs use imdb/tmdb/tvdb/tvmaze/anidb.
+
+For a movie or numbered episode, optional `destination_server_id` pins the request
+to a configured server ID. Repeating the request returns the existing entry.
+GET keeps all server evidence and reports the destination's status on the entry.
+Only the destination can generate an arrival for that request.
 
 Title details and file difference groups expose `file_size` when known (bytes), an opaque `copy_revision`, and optional `technical` metadata. Technical profiles report their provider and observation time, optional media and part identity, and provider-reported properties. Rates are bits per second and duration is milliseconds. Nullable audio and subtitle collections indicate unavailable track data. File difference groups contain observed copies from different servers and ignore filesystem timestamps.

@@ -26,3 +26,6 @@ var wantedSchema string
 
 //go:embed migrations/011_file_comparison.sql
 var comparisonSchema string
+
+//go:embed migrations/012_wanted_destination.sql
+var wantedDestinationSchema string

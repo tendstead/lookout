@@ -13,6 +13,7 @@ test('only distinct numbered episodes confirmed elsewhere and absent locally are
     file,
     { ...file, server_id: 'home', episodes: [1] },
     { ...file, observation: 'unconfirmed', episodes: [3] },
+    { ...file, numbering: 'nfo', episodes: [0, 5] },
     { ...file, numbering: 'absolute', episodes: [4] },
   ];
   const servers = [
@@ -21,6 +22,7 @@ test('only distinct numbered episodes confirmed elsewhere and absent locally are
   ];
   expect(remoteEpisodes(files, servers, 'home')).toEqual([
     { season: 2, episode: 2 },
+    { season: 2, episode: 5 },
   ]);
   servers[1].status = 'uncertain';
   expect(remoteEpisodes(files, servers, 'home')).toEqual([]);

@@ -311,7 +311,9 @@ export function copyPreferenceKey(file: FileItem) {
   return JSON.stringify([file.id, file.copy_revision]);
 }
 
-export function confirmedNumbering(file: FileItem) {
+export function confirmedNumbering(
+  file: Pick<FileItem, 'numbering' | 'season'>,
+) {
   return (
     (file.numbering === 'season_episode' || file.numbering === 'nfo') &&
     file.season != null &&

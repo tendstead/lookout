@@ -145,10 +145,9 @@
       </p>
       {#each item.servers as server}<div class="wanted-server">
           <strong
-            >{#if server.server_id === item.destination_server_id}{t(
-                'wantedDestination',
-              )}:
-            {/if}{server.name}</strong
+            >{server.server_id === item.destination_server_id
+              ? t('wantedDestination') + ': ' + server.name
+              : server.name}</strong
           ><span>
             {label(server.status)}
           </span>{#if server.content.length}<p>

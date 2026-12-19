@@ -270,7 +270,7 @@ func (s *Store) wantedEvidence(ctx context.Context, w *Wanted, baseline ...bool)
 			keys := []wantedUnit{}
 			if w.Category == "movie" {
 				keys = append(keys, wantedUnit{f.ServerID, "movie", "Movie"})
-			} else if f.Season != nil && len(f.Episodes) > 0 && f.Numbering == "season_episode" {
+			} else if f.Season != nil && len(f.Episodes) > 0 && (f.Numbering == "season_episode" || w.DestinationServerID != "" && f.Numbering == "nfo") {
 				for _, ep := range f.Episodes {
 					if w.Season != nil && *w.Season != *f.Season || w.Episode != nil && *w.Episode != ep {
 						continue

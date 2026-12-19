@@ -1,4 +1,4 @@
-import type { FileItem } from './file-comparison';
+import { confirmedNumbering, type FileItem } from './file-comparison';
 import type { Availability } from './server-types';
 
 export function remoteEpisodes(
@@ -18,12 +18,13 @@ export function remoteEpisodes(
     if (
       !file.server_id ||
       !available.has(file.server_id) ||
-      file.numbering !== 'season_episode' ||
+      !confirmedNumbering(file) ||
       file.season == null ||
       !['observed', 'stable'].includes(file.observation)
     )
       continue;
     for (const episode of file.episodes ?? []) {
+      if (episode < 1) continue;
       const key = file.season + ':' + episode;
       if (file.server_id === myServer) local.add(key);
       else episodes.set(key, { season: file.season, episode });

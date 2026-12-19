@@ -167,3 +167,50 @@ func TestWantedDestination(t *testing.T) {
 		t.Fatal(all, err)
 	}
 }
+
+func TestWantedDestinationNumberedEpisodes(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	observe := func(server string, episodes ...int) {
+		t.Helper()
+		if err := s.EnsureServer(ctx, server, server); err != nil {
+			t.Fatal(err)
+		}
+		if err := s.EnsureSource(ctx, library.Root{ID: server, ServerID: server, Path: "/shows", Category: "series"}); err != nil {
+			t.Fatal(err)
+		}
+		scan, err := s.StartScan(ctx, server)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = s.Observe(ctx, scan, library.FileObservation{SourceID: server, RelativePath: "Show.mkv", Group: "Show", Category: "series", Title: library.Metadata{Title: "Show", ProviderIDs: map[string]string{"tvdb": "5"}}, Season: 1, Episodes: episodes, Numbering: "nfo"}); err != nil {
+			t.Fatal(err)
+		}
+		if err = s.FinishScan(ctx, scan, server, library.ScanStats{Media: 1}, nil); err != nil {
+			t.Fatal(err)
+		}
+	}
+	observe("shared", 1, 2, 3)
+	observe("home", 1)
+	season := 1
+	for _, episode := range []int{2, 3} {
+		request := Wanted{Name: "Show", Category: "series", DestinationServerID: "home", Season: &season, Episode: &episode, ProviderIDs: map[string]string{"tvdb": "5"}}
+		v, err := s.AddWanted(ctx, request)
+		if err != nil || v.Status != "missing" || len(v.Servers) != 2 || v.Servers[1].Status != "available" {
+			t.Fatal(v, err)
+		}
+	}
+	observe("home", 1, 2)
+	items, err := s.ListWanted(ctx)
+	if err != nil || len(items) != 2 {
+		t.Fatal(items, err)
+	}
+	for _, item := range items {
+		if item.Status != map[int]string{2: "available", 3: "missing"}[*item.Episode] {
+			t.Fatal(item)
+		}
+	}
+}

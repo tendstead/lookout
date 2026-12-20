@@ -1,10 +1,32 @@
 TOOLS = docker compose -p lookout-tools -f compose.tools.yaml
 .PHONY: deps fmt fmt-check test vet service-test web-check e2e build check up down
 
+.PHONY: check-local docker-deps docker-fmt docker-check
 deps:
+	go mod download
+	npm --prefix web ci --prefer-offline --no-audit --no-fund
+
+fmt:
+	gofmt -w cmd internal
+	npm --prefix web run format
+
+# Keep the host suite sequential and independent of any configured database.
+check-local: export GOMAXPROCS = 2
+check-local:
+	@files=$$(gofmt -l cmd internal) && { test -z "$$files" || { echo "$$files"; exit 1; }; }
+	go vet ./cmd/... ./internal/...
+	TEST_DATABASE_URL= go test -p 1 ./cmd/... ./internal/...
+	npm --prefix web run check
+	npm --prefix web run format:check
+	npm --prefix web test -- --maxWorkers=1
+
+check: docker-deps
+	$(MAKE) docker-check
+
+docker-deps:
 	$(TOOLS) run --rm go go mod tidy
 	$(TOOLS) run --rm web npm ci --no-audit --no-fund
-fmt:
+docker-fmt:
 	$(TOOLS) run --rm go gofmt -w cmd internal
 	$(TOOLS) run --rm web npm run format
 fmt-check:
@@ -27,7 +49,7 @@ up: build
 	docker compose up -d --no-build --wait
 down:
 	docker compose down
-check: fmt-check vet test service-test web-check e2e vuln workflow-lint
+docker-check: fmt-check vet test service-test web-check e2e vuln workflow-lint
 e2e: build
 	sh scripts/test-browser.sh
 

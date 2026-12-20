@@ -12,6 +12,10 @@ import (
 	"time"
 )
 
+// Advisory locks are database-wide. Use the resolved table OID so separate
+// catalogues in the same database can create and refresh requests independently.
+const tryWantedLock = `SELECT pg_try_advisory_xact_lock(726431211, 'wanted_entries'::regclass::oid::int)`
+
 type Wanted struct {
 	DestinationServerID string            `json:"destination_server_id,omitempty"`
 	ID                  string            `json:"id"`
@@ -70,7 +74,7 @@ func (s *Store) AddWanted(ctx context.Context, v Wanted) (Wanted, error) {
 	}
 	defer tx.Rollback(ctx)
 	var locked bool
-	if e = tx.QueryRow(ctx, `SELECT pg_try_advisory_xact_lock(726431211)`).Scan(&locked); e != nil {
+	if e = tx.QueryRow(ctx, tryWantedLock).Scan(&locked); e != nil {
 		return v, e
 	}
 	if !locked {
@@ -335,7 +339,7 @@ func (s *Store) RefreshWanted(ctx context.Context, notify bool) error {
 	}
 	defer tx.Rollback(ctx)
 	var locked bool
-	if e = tx.QueryRow(ctx, `SELECT pg_try_advisory_xact_lock(726431211)`).Scan(&locked); e != nil {
+	if e = tx.QueryRow(ctx, tryWantedLock).Scan(&locked); e != nil {
 		return e
 	}
 	if !locked {

@@ -388,25 +388,26 @@
         </button>
         {#if destination && detail.match_status !== 'review'}
           {#if episodes.length}
-            <label
-              >{t('episode')}
+            <label>
+              {t('episode')}
               <select bind:value={selectedEpisode}>
                 {#each episodes as target, i}
-                  <option value={i}
-                    >{t('season')}
+                  <option value={i}>
+                    {t('season')}
                     {target.season} · {t('episode')}
-                    {target.episode}</option
-                  >
+                    {target.episode}
+                  </option>
                 {/each}
-              </select></label
-            >
+              </select>
+            </label>
           {/if}
           {#if episodes.length || remoteMovie}
             <button
               class="catalogue-button"
               onclick={() => void wanted(myServer, episodes[selectedEpisode])}
-              >{t('wantOnServer')} · {destination.name}</button
             >
+              {t('wantOnServer')} · {destination.name}
+            </button>
           {/if}
         {/if}
         <details class="source-card">

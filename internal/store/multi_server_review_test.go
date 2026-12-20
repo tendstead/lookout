@@ -171,13 +171,44 @@ func TestWantedBusyDoesNotOccupyWaitingPoolConnections(t *testing.T) {
 		t.Fatal(e)
 	}
 	defer tx.Rollback(ctx)
-	if _, e = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(726431211)`); e != nil {
-		t.Fatal(e)
+	var locked bool
+	if e = tx.QueryRow(ctx, tryWantedLock).Scan(&locked); e != nil || !locked {
+		t.Fatal("could not hold Wanted lock", e)
 	}
 	request, cancel := context.WithTimeout(ctx, 300*time.Millisecond)
 	defer cancel()
 	_, e = s.AddWanted(request, Wanted{Name: "Film", Category: "movie"})
 	if e == nil || request.Err() != nil {
 		t.Fatal("wanted writer waited on the shared pool", e)
+	}
+}
+
+func TestWantedLockIsLocalToCatalogue(t *testing.T) {
+	ctx := context.Background()
+	first, other := testStore(t), testStore(t)
+	for _, s := range []*Store{first, other} {
+		if err := s.Migrate(ctx); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tx, err := first.pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback(ctx)
+	var locked bool
+	if err = tx.QueryRow(ctx, tryWantedLock).Scan(&locked); err != nil || !locked {
+		t.Fatal("could not hold first catalogue lock", err)
+	}
+	if _, err = other.AddWanted(ctx, Wanted{Name: "Film", Category: "movie"}); err != nil {
+		t.Fatal("unrelated catalogue blocked creation", err)
+	}
+	identityFixture(t, other, "home", "Film", "tt1")
+	if err = other.RefreshWanted(ctx, true); err != nil {
+		t.Fatal(err)
+	}
+	delivery, err := other.ClaimWantedNotification(ctx, time.Now())
+	if err != nil || delivery == nil || delivery.ServerName != "home" {
+		t.Fatal("unrelated catalogue suppressed arrival", delivery, err)
 	}
 }

@@ -157,7 +157,11 @@ func TestWantedDestination(t *testing.T) {
 		t.Fatal(err)
 	}
 	check("uncertain", false)
-	if _, err = s.pool.Exec(ctx, `UPDATE library_sources SET last_success=now() WHERE server_id='home'`); err != nil {
+	if _, err = s.pool.Exec(ctx, `UPDATE library_sources SET last_success=now(), status='error' WHERE server_id='home'`); err != nil {
+		t.Fatal(err)
+	}
+	check("uncertain", false)
+	if _, err = s.pool.Exec(ctx, `UPDATE library_sources SET status='ready' WHERE server_id='home'`); err != nil {
 		t.Fatal(err)
 	}
 	check("available", true)

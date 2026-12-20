@@ -28,3 +28,23 @@ func TestWantedDestinationAPI(t *testing.T) {
 		}
 	}
 }
+
+func (wantedFixture) ListWanted(context.Context) ([]store.Wanted, error) {
+	return []store.Wanted{{Name: "Film", Category: "movie", DestinationServerID: "home", Status: "uncertain", Servers: []store.WantedServer{{ServerID: "home", Name: "Home Library", Status: "uncertain"}}}}, nil
+}
+
+func TestReadOnlyWantedDestination(t *testing.T) {
+	h := NewHandler(func(context.Context) error { return nil }, nil, WithMultiServer(wantedFixture{}), WithReadOnly())
+	post := httptest.NewRequest("POST", "/api/v1/wanted", strings.NewReader(`{"name":"Film","category":"movie","destination_server_id":"home"}`))
+	post.Header.Set("Content-Type", "application/json")
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, post)
+	if w.Code != 405 || !strings.Contains(w.Body.String(), "read_only") {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	w = httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/wanted", nil))
+	if w.Code != 200 || !strings.Contains(w.Body.String(), `"destination_server_id":"home"`) || !strings.Contains(w.Body.String(), `"name":"Home Library"`) {
+		t.Fatal(w.Code, w.Body.String())
+	}
+}

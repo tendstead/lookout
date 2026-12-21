@@ -82,6 +82,12 @@ func (o apiOptions) serveMultiServer(w http.ResponseWriter, r *http.Request) boo
 		if !decodeJSON(w, r, &v) {
 			return true
 		}
+		if v.DestinationServerID != "" && o.serverTypes != nil {
+			if _, ok := o.serverTypes[v.DestinationServerID]; !ok {
+				apiError(w, 400, "invalid_wanted", "Unknown destination server")
+				return true
+			}
+		}
 		v, e := o.multi.AddWanted(r.Context(), v)
 		if e != nil {
 			apiError(w, 400, "invalid_wanted", "Check the title, category and target")

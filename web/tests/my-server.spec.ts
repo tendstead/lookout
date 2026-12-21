@@ -165,3 +165,114 @@ test('a configured offline server remains selected until it is removed', async (
     page.getByRole('link', { name: /Synthetic Movie/ }),
   ).toContainText('Shared Library');
 });
+
+test('Wanted keeps the original destination after changing My server', async ({
+  page,
+}, testInfo) => {
+  await syntheticLibrary(page);
+  let readOnly = false;
+  await page.route('**/api/v1/status', (r) =>
+    r.fulfill({ json: { read_only: readOnly } }),
+  );
+  await page.route('**/api/v1/titles/synthetic', (r) =>
+    r.fulfill({
+      json: {
+        id: 'synthetic',
+        name: 'Synthetic Movie',
+        category: 'movie',
+        year: 2026,
+        provider_ids: { imdb: 'tt1' },
+        file_count: 1,
+        files: [],
+        servers: [
+          {
+            server_id: 'shared',
+            name: 'Shared Library',
+            status: 'available',
+            files: 1,
+            seasons: [],
+          },
+        ],
+      },
+    }),
+  );
+  let saved: Record<string, unknown> | undefined;
+  await page.route('**/api/v1/wanted', (r) => {
+    if (r.request().method() === 'POST') saved = r.request().postDataJSON();
+    return r.fulfill({
+      json: {
+        items: [
+          {
+            ...saved,
+            id: 'one',
+            status: 'missing',
+            servers: [
+              {
+                server_id: 'home',
+                name: 'Home Library',
+                status: 'missing',
+                content: [],
+              },
+              {
+                server_id: 'shared',
+                name: 'Shared Library',
+                status: 'available',
+                content: ['Movie'],
+              },
+            ],
+          },
+        ],
+      },
+    });
+  });
+  await page.goto('/');
+  const preference = page.getByRole('combobox', {
+    name: 'My server',
+    exact: true,
+  });
+  await preference.selectOption('home');
+  await page.goto('/titles/synthetic');
+  const action = page.getByRole('button', { name: /Want on my server/ });
+  await action.click();
+  await expect(page.getByText('Added to Wanted')).toBeVisible();
+  expect(saved).toMatchObject({
+    destination_server_id: 'home',
+    provider_ids: { imdb: 'tt1' },
+  });
+  await page.goto('/');
+  await preference.selectOption('shared');
+  await page.goto('/wanted');
+  const card = page.locator('.wanted-card');
+  await expect(card).toContainText('Destination: Home Library');
+  await expect(card.locator('.wanted-server').first()).toContainText(
+    'Not found',
+  );
+  await expect(card.locator('.wanted-server').last()).toContainText(
+    'Available',
+  );
+  if (testInfo.project.name === 'mobile') {
+    await card.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    const path =
+      process.env.UPDATE_SCREENSHOTS === '1'
+        ? '../docs/screenshots/wanted-destination.png'
+        : testInfo.outputPath('wanted-destination.png');
+    await page.screenshot({ path });
+    await testInfo.attach('Wanted destination', {
+      path,
+      contentType: 'image/png',
+    });
+  }
+  await page.goto('/');
+  await preference.selectOption('home');
+  readOnly = true;
+  await page.goto('/titles/synthetic');
+  await expect(
+    page.getByRole('heading', { name: 'Synthetic Movie' }),
+  ).toBeVisible();
+  await expect(action).toHaveCount(0);
+});

@@ -1,6 +1,16 @@
 # Development and checks
 
-Build and test tools run in bounded Docker containers. `make build` uses a dedicated
+For a Docker-free loop, install GNU Make, Go matching go.mod, Node 24 and npm.
+Run `make deps` after cloning or changing dependencies. Use `make fmt` to rewrite
+Go and frontend sources. Run `make check-local` for formatting checks, Go vet,
+frontend static checks and unit tests. Go tests run one package at a time and
+Vitest uses one worker. Database and browser suites stay in `make check`.
+
+For Docker-only development, `make check` installs container dependencies and
+runs the full suite. Use `make docker-deps` before individual container targets
+and `make docker-fmt` for container formatting.
+
+Full verification runs in bounded Docker containers. `make build` uses a dedicated
 BuildKit builder with an enforced 2 GiB RAM/no extra swap and 2 CPU budget, verifies
 its effective Docker settings before building, and stops it after the build. Its
 cache is retained for subsequent builds. `compose.builder.yaml` carries the BuildKit
@@ -9,7 +19,7 @@ needed for local development. The Go module's future repository path does not
 require publishing it before use.
 
 ```sh
-make deps          # locked frontend install and Go module tidy
+make deps          # locked frontend install and Go module download
 make fmt           # Go and frontend formatting
 make check         # format, vet, race/unit, DB/browser tests, build, audits, workflow lint
 make service-test  # disposable PostgreSQL migration tests

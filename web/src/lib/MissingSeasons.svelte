@@ -91,24 +91,21 @@
   />
   <div class="gap-tabs" aria-label={t('seasonGapsHeading')}>
     <button
-      class="catalogue-button"
-      class:gap-selected={kind === 'missing'}
+      class={['catalogue-button', { 'gap-selected': kind === 'missing' }]}
       aria-pressed={kind === 'missing'}
       onclick={() => choose('missing')}
     >
       {t('gapMissingTab')} · {counts.missing}
     </button>
     <button
-      class="catalogue-button"
-      class:gap-selected={kind === 'partial'}
+      class={['catalogue-button', { 'gap-selected': kind === 'partial' }]}
       aria-pressed={kind === 'partial'}
       onclick={() => choose('partial')}
     >
       {t('gapPartialTab')} · {counts.partial}
     </button>
     <button
-      class="catalogue-button"
-      class:gap-selected={kind === 'review'}
+      class={['catalogue-button', { 'gap-selected': kind === 'review' }]}
       aria-pressed={kind === 'review'}
       onclick={() => choose('review')}
     >

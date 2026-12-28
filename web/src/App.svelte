@@ -175,13 +175,13 @@
         </button>{/if}
       <div class="language" role="group" aria-label={t('language')}>
         <button
-          class:active={locale === 'en'}
+          class={{ active: locale === 'en' }}
           aria-pressed={locale === 'en'}
           onclick={() => changeLocale('en')}
         >
           EN
         </button><button
-          class:active={locale === 'de'}
+          class={{ active: locale === 'de' }}
           aria-pressed={locale === 'de'}
           onclick={() => changeLocale('de')}
         >
@@ -198,10 +198,14 @@
     </div>
   {/snippet}
   <div
-    class="page"
-    class:gallery-page={isGallery}
-    class:overview-page={pathname === '/'}
-    class:width-limited={isGallery && limitWidth}
+    class={[
+      'page',
+      {
+        'gallery-page': isGallery,
+        'overview-page': pathname === '/',
+        'width-limited': isGallery && limitWidth,
+      },
+    ]}
   >
     {#if !isSystem}
       {#if !isWanted && !isServers && !isSources && !isDetail && !isConnections && !isReleases && !isFileDifferences}<section
@@ -256,9 +260,9 @@
       <div class="status-grid" aria-live="polite">
         <div class="status-item">
           <span>{t('service')}</span><strong
-            class:unavailable={service === false}
+            class={{ unavailable: service === false }}
           >
-            <i class:off={service === false}></i>{service === null
+            <i class={{ off: service === false }}></i>{service === null
               ? t('checking')
               : service
                 ? t('available')
@@ -268,9 +272,9 @@
         <div class="status-item">
           <span>{t('database')}</span><strong
             data-testid="database-status"
-            class:unavailable={database === false}
+            class={{ unavailable: database === false }}
           >
-            <i class:off={database === false}></i>{database === null
+            <i class={{ off: database === false }}></i>{database === null
               ? t('checking')
               : database
                 ? t('connected')

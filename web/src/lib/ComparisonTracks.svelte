@@ -68,7 +68,7 @@
               <dd>{codec(track.codec)}</dd>
             </div>
             {#if audio}
-              {@const stream = track as AudioTrack}
+              {const stream = $derived(track as AudioTrack)}
               <div>
                 <dt>{t('trackChannels')}</dt>
                 <dd>{stream.channels ?? t('comparisonUnknown')}</dd>
@@ -84,7 +84,7 @@
                 </dd>
               </div>
             {:else}
-              {@const stream = track as SubtitleTrack}
+              {const stream = $derived(track as SubtitleTrack)}
               <div>
                 <dt>{t('trackForced')}</dt>
                 <dd>{flag(stream.forced)}</dd>

@@ -16,7 +16,7 @@
 </script>
 
 {#if showFlags && label.flag}
-  <span class="flag-label" class:tapped>
+  <span class={['flag-label', { tapped }]}>
     <button
       type="button"
       aria-label={label.name}

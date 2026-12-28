@@ -137,7 +137,7 @@
   </div>
   <div class="title-grid">
     {#each cards as [titleID, entries] (titleID)}
-      {@const group = entries[0]}
+      {const group = $derived(entries[0])}
       <button
         type="button"
         class="title-card difference-card"

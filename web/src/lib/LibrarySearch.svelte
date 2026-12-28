@@ -165,7 +165,7 @@
             role="option"
             tabindex="-1"
             aria-selected={active === index}
-            class:chosen={active === index}
+            class={{ chosen: active === index }}
             href={'/titles/' + encodeURIComponent(item.id)}
             onpointerdown={(event) => {
               if (event.button === 0) event.preventDefault();

@@ -276,9 +276,13 @@
         <div class="section-heading">
           <h3>{source.label}</h3>
           <span
-            class="source-status"
-            class:source-warning={source.status === 'error' ||
-              source.status === 'review'}
+            class={[
+              'source-status',
+              {
+                'source-warning':
+                  source.status === 'error' || source.status === 'review',
+              },
+            ]}
           >
             {statusLabel(source.status)}
           </span>
@@ -443,7 +447,7 @@
           {t('archivedNote')}
         </p>{/if}
       <ul class="observed-files">
-        {#each detail.files as file}{@const bytes = fileSize(file)}
+        {#each detail.files as file}{const bytes = $derived(fileSize(file))}
           <li>
             <div class="file-name">
               {#if file.server_name}<strong>{file.server_name}</strong> ·
@@ -522,7 +526,7 @@
     />
     <div class="category-filters" role="group" aria-label={t('library')}>
       {#each categories as [id, key]}<button
-          class:chosen={category === id}
+          class={{ chosen: category === id }}
           aria-pressed={category === id}
           onclick={() => void filter(id)}
         >

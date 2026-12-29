@@ -141,7 +141,7 @@
         <tr>
           <th scope="col" class="property">{t('comparisonProperty')}</th>
           {#each files as file (file.id)}
-            {@const profile = file.technical}
+            {const profile = $derived(file.technical)}
             <th scope="col">
               <div>
                 {file.server_name || file.server_id || t('comparisonUnknown')}
@@ -173,9 +173,9 @@
           <tr>
             <th scope="row" class="property">{t(field)}</th>
             {#each files as file (file.id)}
-              {@const value = scalarLabel(file, field)}
-              <td class:different={differences.get(file.id)?.has(field)}>
-                <span class:unknown={!value}>
+              {const value = $derived(scalarLabel(file, field))}
+              <td class={{ different: differences.get(file.id)?.has(field) }}>
+                <span class={{ unknown: !value }}>
                   {value || t('comparisonUnknown')}
                 </span>
                 {#if field === 'resolution' && higher(file, pixels)}
@@ -191,7 +191,7 @@
           <tr>
             <th scope="row" class="property">{t(field)}</th>
             {#each files as file (file.id)}
-              <td class:different={differences.get(file.id)?.has(field)}>
+              <td class={{ different: differences.get(file.id)?.has(field) }}>
                 {#if field === 'audioTracks'}
                   <ComparisonTracks
                     audio={file.technical?.audio}

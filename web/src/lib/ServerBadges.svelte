@@ -10,9 +10,13 @@
 
 <div class="server-badges">
   {#each servers as server}<span
-      class="server-badge"
-      class:my-server={server.server_id === myServer}
-      class:uncertain={server.status === 'uncertain'}
+      class={[
+        'server-badge',
+        {
+          'my-server': server.server_id === myServer,
+          uncertain: server.status === 'uncertain',
+        },
+      ]}
       title={translate(
         locale,
         server.status === 'available'

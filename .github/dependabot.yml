@@ -1,4 +1,8 @@
 version: 2
+# Keep the Playwright test runner and both browser images in one PR.
+multi-ecosystem-groups:
+  web-and-compose:
+    schedule: {interval: weekly}
 updates:
   - package-ecosystem: gomod
     directory: /
@@ -9,19 +13,20 @@ updates:
         update-types: [minor, patch]
   - package-ecosystem: npm
     directory: /web
-    schedule: {interval: weekly}
-    open-pull-requests-limit: 3
-    groups:
-      npm-minor-patch:
-        update-types: [minor, patch]
+    patterns: ["*"]
+    multi-ecosystem-group: web-and-compose
+    # Svelte checking currently requires TypeScript 6.
+    ignore:
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
   - package-ecosystem: docker
     directory: /
     schedule: {interval: weekly}
     open-pull-requests-limit: 3
   - package-ecosystem: docker-compose
     directory: /
-    schedule: {interval: weekly}
-    open-pull-requests-limit: 3
+    patterns: ["*"]
+    multi-ecosystem-group: web-and-compose
   - package-ecosystem: github-actions
     directory: /
     schedule: {interval: weekly}

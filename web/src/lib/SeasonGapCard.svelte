@@ -39,7 +39,7 @@
   }
 </script>
 
-<article class="season-card" class:needs-review={item.kind === 'review'}>
+<article class={['season-card', { 'needs-review': item.kind === 'review' }]}>
   <header class="card-heading">
     <a
       class="season-art"
@@ -90,7 +90,7 @@
         )}
       >
         {#each seasons as season}<button
-            class:chosen={current.season === season.season}
+            class={{ chosen: current.season === season.season }}
             aria-label={t('season') + ' ' + season.season}
             aria-pressed={current.season === season.season}
             onclick={() => {

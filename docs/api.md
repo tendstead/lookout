@@ -1,7 +1,7 @@
 # API
 
 TOML deployments report `read_only: true` from `GET /api/v1/status` and
-reject API methods other than GET and HEAD with `405 read_only`.
+reject API methods other than GET and HEAD with `405 read_only`. Opt-in transfers have dedicated authorization.
 Configured server records include `type` (`jellyfin`, `plex`, `sftp`, or `ssh`).
 The write endpoints below are available in legacy deployments.
 
@@ -15,7 +15,7 @@ work returns 202; a busy/disabled worker returns 409. Errors have the form
 | --- | --- | --- |
 | `/healthz` | GET, HEAD | Process liveness. |
 | `/readyz` | GET, HEAD | Database readiness; 503 when unavailable. |
-| `/api/v1/status` | GET, HEAD | Service identity; legacy stage identifier `foundation`. |
+| `/api/v1/status` | GET, HEAD | Service identity, `read_only`, and `transfers_enabled`; legacy stage identifier `foundation`. |
 | `/api/v1/titles` | GET, HEAD | `{items,total,limit,offset}`; `q`, `category`, `server` (stable server ID), `limit` (1–100, default48), `offset`. |
 | `/api/v1/titles/suggestions` | GET, HEAD | Local-only `{items:[{id,name,category,year?}]}`; `q` (2–300 characters), optional `category`, `server`; at most 8 observed/stable titles. |
 | `/api/v1/titles/{id}` | GET, HEAD | Title metadata and observed files. |
@@ -44,6 +44,17 @@ work returns 202; a busy/disabled worker returns 409. Errors have the form
 | `/api/v1/telegram/status` | GET, HEAD | Configuration/verification/delivery booleans; no secrets. |
 | `/api/v1/telegram/verify` | POST | Bot/chat verification only; `{}`; never sends a message. |
 
+The following endpoints require `Authorization: Bearer <transfer access token>`
+and are available only when [configured](configuration.md#transfers).
+
+| Endpoint | Method | Result / input |
+| --- | --- | --- |
+| `/api/v1/transfers` | GET, HEAD | Configured source and destination IDs, names, kinds, and scan availability. |
+| `/api/v1/transfers` | POST | `{source,item,destination,folder?,scan?}`; starts one copy. `item` is a Jellyfin ID or relative SFTP file path. `folder` is an existing relative destination subfolder. |
+| `/api/v1/transfers/files` | GET, HEAD | `{items}`; `source`, optional `folder` (SFTP), optional `q` (Jellyfin search or SFTP folder filter). Entries contain `id`, `name`, and optional `directory`. |
+| `/api/v1/transfers/status` | GET, HEAD | Instance-wide last status, with byte count, SHA-256 and scan request outcome when applicable. |
+
+
 Category values are `movie`, `series`, `anime_movie`, `anime_series`. Source roots
 and relative media paths are visible to authorized network users. `file_count`
 counts catalogue media entries, including ZIP members. Each file's `storage` is
@@ -57,7 +68,7 @@ never contain tokens, SSH keys, database connection strings or encryption keys.
 Unknown API routes return JSON 404 instead of SPA HTML. Unsupported methods return
 405 with Allow; malformed/oversized requests return 400/413; public metadata calls
 return 403 when permission is disabled. JSON uses no-store; artwork uses private
-revalidation. There is no Telegram send/test endpoint and no remote-media write API.
+revalidation. There is no Telegram send/test endpoint.
 
 Season-gap items contain `title_id`, `title`, `category`, `kind`, `season`,
 `latest_aired_season`, `local_seasons`, `aired`, `present`, `missing_episodes`,

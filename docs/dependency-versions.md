@@ -5,7 +5,7 @@ GitHub release APIs and the official PostgreSQL Docker image tags.
 
 | Component | Version |
 | --- | --- |
-| Go | 1.27.4 |
+| Go | 1.27.5 |
 | pkg/sftp | 1.13.12 |
 | golang.org/x/crypto / x/sys | 0.59.0 / 0.50.0 |
 | pgx/v5 | 5.13.0 |

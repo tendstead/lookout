@@ -18,11 +18,13 @@ import (
 	"github.com/tendstead/lookout/internal/metadata"
 	"github.com/tendstead/lookout/internal/notify"
 	"github.com/tendstead/lookout/internal/store"
+	"github.com/tendstead/lookout/internal/transfer"
 )
 
 const defaultConfigFile = "/run/lookout/lookout.toml"
 
 type fileSettings struct {
+	transfers   *transfer.Config
 	database    config.Config
 	catalogue   catalogue.Config
 	servers     map[string]store.Server
@@ -65,8 +67,9 @@ type serverSettings struct {
 func loadFileConfig(file string) (fileSettings, error) {
 	var settings fileSettings
 	var raw struct {
-		Listen   string `toml:"listen_addr"`
-		Database struct {
+		Transfers *transferSettings `toml:"transfers"`
+		Listen    string            `toml:"listen_addr"`
+		Database  struct {
 			URL      string `toml:"url"`
 			Password string `toml:"password"`
 		} `toml:"database"`
@@ -131,6 +134,9 @@ func loadFileConfig(file string) (fileSettings, error) {
 		}
 	}
 	settings.catalogue, err = catalogue.ValidateConfig(settings.catalogue)
+	if err == nil && raw.Transfers != nil {
+		settings.transfers, err = settings.loadTransfers(*raw.Transfers, filepath.Dir(file))
+	}
 	return settings, err
 }
 

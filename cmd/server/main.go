@@ -18,6 +18,7 @@ import (
 	"github.com/tendstead/lookout/internal/notify"
 	"github.com/tendstead/lookout/internal/store"
 	"github.com/tendstead/lookout/internal/tracking"
+	"github.com/tendstead/lookout/internal/transfer"
 )
 
 func main() {
@@ -132,6 +133,9 @@ func run(file string) error {
 	}
 	if file != "" {
 		options = append(options, httpapi.WithReadOnly(), httpapi.WithConfiguredSources(types, sourceIDs))
+	}
+	if settings.transfers != nil {
+		options = append(options, httpapi.WithTransfers(transfer.New(ctx, *settings.transfers)))
 	}
 	srv := &http.Server{
 		Addr: settings.database.ListenAddr, Handler: httpapi.NewHandler(s.Ping, frontendAssets(), options...),

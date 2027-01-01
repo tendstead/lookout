@@ -54,3 +54,17 @@ token = "replace-with-your-token"
 # [[servers.metadata.path_mappings]]
 # server_prefix = "/data/Movies"
 # source_id = "home-movies"
+
+
+# Optional manual transfers. Keep the token file private and out of Git.
+# [transfers]
+# token_file = "transfers-token"
+#
+# [[transfers.destinations]]
+# id = "test-library"
+# name = "Jellyfin test library"
+# path = "/mnt/media-test"
+# Optional: use a configured SFTP server instead of a writable local folder.
+# sftp_server = "home"
+# Optional: enable requesting a scan of all libraries on this Jellyfin server.
+# jellyfin_server = "family"

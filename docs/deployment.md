@@ -84,4 +84,4 @@ included in public responses or startup logs. SIGTERM allows ten seconds to stop
 Back up the dedicated PostgreSQL database using your existing PostgreSQL backup
 process. Device preferences live in browser local storage. Also back up the local connection encryption key with the database: encrypted server
 credentials cannot be recovered without it. Source configuration and credentials
-are private host files mounted read-only; NAS media are never mounted or mutated.
+are private host files mounted read-only. [Transfers](configuration.md#transfers) can use a separately configured writable media mount or an SFTP destination.

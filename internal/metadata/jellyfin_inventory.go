@@ -19,6 +19,7 @@ type jellyfinItemPage struct {
 type jellyfinItem struct {
 	ID           string                `json:"Id"`
 	Name         string                `json:"Name"`
+	SeriesName   string                `json:"SeriesName"`
 	Type         string                `json:"Type"`
 	Path         string                `json:"Path"`
 	Year         int                   `json:"ProductionYear"`

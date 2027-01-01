@@ -110,3 +110,30 @@ func (s *SFTPReader) Open(ctx context.Context, p string) (io.ReadCloser, error) 
 	}
 	return s.client.Open(p)
 }
+
+// CreateTransferFile opens a new staging file without replacing an existing entry.
+func (s *SFTPReader) CreateTransferFile(p string) (io.WriteCloser, error) {
+	file, err := s.client.OpenFile(p, os.O_WRONLY|os.O_CREATE|os.O_EXCL)
+	if err != nil {
+		return nil, err
+	}
+	if err := file.Chmod(0644); err != nil {
+		file.Close()
+		s.client.Remove(p)
+		return nil, err
+	}
+	return file, nil
+}
+
+func (s *SFTPReader) SupportsTransferPublish() bool {
+	_, ok := s.client.HasExtension("hardlink@openssh.com")
+	return ok
+}
+
+func (s *SFTPReader) PublishTransferFile(staging, final string) error {
+	return s.client.Link(staging, final)
+}
+
+func (s *SFTPReader) RemoveTransferFile(p string) error {
+	return s.client.Remove(p)
+}

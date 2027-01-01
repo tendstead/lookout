@@ -4,7 +4,7 @@ go 1.27.5
 
 require (
 	github.com/BurntSushi/toml v1.6.0
-	github.com/jackc/pgx/v5 v5.14.0
+	github.com/jackc/pgx/v5 v5.14.1
 	github.com/pkg/sftp v1.13.13
 	golang.org/x/crypto v0.62.0
 	golang.org/x/text v0.45.0

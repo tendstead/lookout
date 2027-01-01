@@ -2,6 +2,8 @@
 package main
 
 import (
+	"github.com/tendstead/backend/metrics"
+
 	"context"
 	"errors"
 	"log"
@@ -138,6 +140,8 @@ func run(file string) error {
 		ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: 15 * time.Second,
 		IdleTimeout: 60 * time.Second,
 	}
+	stopMetrics := metrics.Attach(srv, os.Getenv("TENDSTEAD_METRICS_ADDR"))
+	defer stopMetrics()
 	done := make(chan error, 1)
 	go func() { done <- srv.ListenAndServe() }()
 	log.Print("Lookout listening on ", settings.database.ListenAddr)
